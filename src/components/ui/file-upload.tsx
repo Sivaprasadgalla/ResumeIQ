@@ -1,7 +1,40 @@
 "use client";
+import { AnimatePresence, motion, useIsPresent } from "motion/react";
+import { useQuietMotion } from "./motion";
+import { duration, ease } from "@/lib/motion";
 import { useRef, useState } from "react";
 import { FileText, UploadCloud, X } from "lucide-react";
 import { Button, Input } from "./primitives";
+function FileSummary({
+  file,
+  size,
+  busy,
+}: {
+  file: File | null;
+  size: string;
+  busy: boolean;
+}) {
+  const present = useIsPresent();
+  const reduced = useQuietMotion();
+  return (
+    <motion.div
+      className="file-summary"
+      aria-hidden={!present || undefined}
+      initial={{ opacity: 0, y: reduced ? 0 : 6 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: reduced ? 0 : -4 }}
+      transition={{ ease, duration: reduced ? 0 : duration.file }}
+    >
+      <span className="upload-symbol">
+        {file ? <FileText /> : <UploadCloud />}
+      </span>
+      <strong className="filename">
+        {busy ? "Checking PDF…" : file ? file.name : "Drop your résumé here"}
+      </strong>
+      <p>{file ? size : "PDF format · Up to 4 MB"}</p>
+    </motion.div>
+  );
+}
 export function FileUpload({
   file,
   size,
@@ -52,13 +85,20 @@ export function FileUpload({
           onSelect(Array.from(e.dataTransfer.files));
         }}
       >
-        <span className="upload-symbol">
-          {file ? <FileText /> : <UploadCloud />}
-        </span>
-        <strong className="filename">
-          {busy ? "Checking PDF…" : file ? file.name : "Drop your résumé here"}
-        </strong>
-        <p>{file ? size : "PDF format · Up to 4 MB"}</p>
+        <div className="file-summary-stack">
+          <AnimatePresence initial={false}>
+            <FileSummary
+              key={
+                file
+                  ? file.name + ":" + file.lastModified + ":" + file.size
+                  : "empty"
+              }
+              file={file}
+              size={size}
+              busy={busy}
+            />
+          </AnimatePresence>
+        </div>
         <div className="actions">
           <Button
             id="choose-pdf"

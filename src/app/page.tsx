@@ -1,10 +1,11 @@
+import { Reveal } from "@/components/ui/motion";
 import Link from "next/link";
 import { ArrowRight, FlaskConical } from "lucide-react";
 import { Brand } from "@/components/layout/brand";
 import { Contours } from "@/features/analysis/dashboard";
 export default function Home() {
   return (
-    <main className="public-page">
+    <Reveal as="main" kind="page" className="public-page">
       <Brand />
       <section className="landing-hero">
         <Contours />
@@ -28,6 +29,6 @@ export default function Home() {
       <Link className="text-link" href="/privacy">
         Workspace privacy
       </Link>
-    </main>
+    </Reveal>
   );
 }

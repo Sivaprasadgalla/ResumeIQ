@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { Clock3 } from "lucide-react";
-import { Card } from "@/components/ui/primitives";
+import { Reveal } from "@/components/ui/motion";
 const tools: Record<string, string> = {
   results: "Results",
   skills: "Skill insights",
@@ -21,13 +21,13 @@ export default async function Tool({
   const { tool } = await params;
   if (!Object.hasOwn(tools, tool)) notFound();
   return (
-    <Card className="empty">
+    <Reveal kind="page" className="card empty">
       <Clock3 size={32} />
       <h1>{tools[tool]}</h1>
       <p>This workspace tool is coming in a later phase.</p>
       <Link className="btn" href="/dashboard">
         Back to overview
       </Link>
-    </Card>
+    </Reveal>
   );
 }

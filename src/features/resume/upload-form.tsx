@@ -7,7 +7,8 @@ import {
   FileText,
   LockKeyhole,
 } from "lucide-react";
-import { Button, Card, Textarea } from "@/components/ui/primitives";
+import { Reveal } from "@/components/ui/motion";
+import { Button, Textarea } from "@/components/ui/primitives";
 import { FileUpload } from "@/components/ui/file-upload";
 import {
   formatSize,
@@ -54,7 +55,7 @@ export function UploadForm() {
   return (
     <form onSubmit={submit} noValidate>
       <div className="form-grid">
-        <Card className="form-card">
+        <Reveal className="card form-card">
           <div className="form-heading">
             <span className="field-icon">
               <FileText size={19} />
@@ -76,8 +77,8 @@ export function UploadForm() {
               document.getElementById("choose-pdf")?.focus();
             }}
           />
-        </Card>
-        <Card className="form-card">
+        </Reveal>
+        <Reveal className="card form-card">
           <div className="form-heading">
             <span className="field-icon">
               <AlignLeft size={19} />
@@ -113,7 +114,7 @@ export function UploadForm() {
               {jobError}
             </p>
           )}
-        </Card>
+        </Reveal>
       </div>
       <div className="privacy-note">
         <LockKeyhole size={19} />

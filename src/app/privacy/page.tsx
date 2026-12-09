@@ -1,10 +1,11 @@
+import { Reveal } from "@/components/ui/motion";
 import Link from "next/link";
 import { Brand } from "@/components/layout/brand";
 import { Card } from "@/components/ui/primitives";
 export const metadata = { title: "Workspace privacy" };
 export default function Privacy() {
   return (
-    <main className="public-page">
+    <Reveal as="main" kind="page" className="public-page">
       <Brand />
       <Card className="privacy-page">
         <h1>Workspace privacy</h1>
@@ -27,6 +28,6 @@ export default function Privacy() {
           Back to overview
         </Link>
       </Card>
-    </main>
+    </Reveal>
   );
 }

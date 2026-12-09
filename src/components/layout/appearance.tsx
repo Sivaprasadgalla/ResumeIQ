@@ -38,7 +38,6 @@ export function AppearanceProvider({ children }: { children: ReactNode }) {
       defaultTheme="system"
       enableSystem
       storageKey="resumeiq-appearance"
-      disableTransitionOnChange
     >
       {children}
     </ThemeProvider>

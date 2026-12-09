@@ -45,3 +45,11 @@ Visual review covered both screens on desktop, tablet and mobile, the eight ligh
 Additional browser checks covered keyboard-only appearance selection, the dark upload form in all four palettes, and clearing the file and job description when returning through browser history. Reviewing the scrolled validation state also led to clipping the unfocused skip link so it stays hidden during full-page capture.
 
 The browser run used Chrome on Windows with emulated viewport sizes. Physical device, other engine and manual screen-reader coverage remain unverified. PDF header validation checks the file type only. Readability, encryption and extractable text require the planned parser. Phase 1 uses no API credentials, database or external processing.
+
+## Phase 1 motion refinement
+
+Motion 12.43 drives the viewport reveals, numeric counters, compatibility fills, donut sweep, shared tab underline and file-summary crossfade. Durations and the common ease-out curve live in `src/lib/motion.ts`. The same values drive CSS transitions on the native dialog, sidebar, Radix portals, colours and buttons. Dashboard sections reveal once on viewport entry. File controls and accessible score text are independent of the animated presentation. Reduced-motion mode renders final values and visuals immediately.
+
+Browser frame sampling caught the compatibility fill staying at zero width. The observer now measures the stationary track while Motion scales its child. A regression test scrolls the track into view and checks both intermediate frames and the final scale. Playwright also covers file selection and removal during transitions, drawer focus restoration, offscreen content under reduced motion, and appearance changes after the staggered cards settle.
+
+Verification passed for ESLint, strict TypeScript, Prettier, the production build and all 14 Playwright tests in Chrome on Windows. The viewport matrix covers widths from 360 to 1920 px. A separate frame recording verified intermediate values on the banner, first and last statistic cards, compatibility bar and donut.

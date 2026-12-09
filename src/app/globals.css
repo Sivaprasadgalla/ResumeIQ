@@ -436,6 +436,7 @@ textarea:focus-visible,
   margin: -6px 0 18px;
 }
 .view-tabs a {
+  position: relative;
   display: grid;
   align-items: center;
   min-height: 44px;
@@ -445,7 +446,6 @@ textarea:focus-visible,
   color: var(--muted);
 }
 .view-tabs a[aria-current] {
-  border-color: var(--text);
   color: var(--text);
 }
 .snapshot,
@@ -923,7 +923,7 @@ textarea:focus-visible,
 .skeleton {
   background: var(--line);
   border-radius: 10px;
-  animation: pulse 1.5s ease-in-out infinite alternate;
+  animation: pulse 1.65s var(--ease-out) infinite alternate;
 }
 .sk-heading {
   width: 50%;
@@ -1053,6 +1053,8 @@ textarea:focus-visible,
   }
   .drawer[open] {
     display: block;
+  }
+  .drawer {
     position: fixed;
     inset: 0 auto 0 0;
     width: min(300px, 86vw);
@@ -1216,14 +1218,172 @@ textarea:focus-visible,
     scroll-behavior: auto !important;
   }
 }
+/* The native controls retain focus, dismissal and pointer handling during motion. */
+.tab-indicator {
+  position: absolute;
+  inset: auto 0 -2px;
+  height: 2px;
+  background: currentColor;
+  pointer-events: none;
+}
+.donut-sweep {
+  mask-image: conic-gradient(black var(--sweep, 360deg), transparent 0deg);
+}
+.file-summary-stack {
+  display: grid;
+  width: 100%;
+}
+.file-summary {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal],
+  [data-progress] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .donut-sweep {
+    mask-image: none;
+  }
+}
 @media (prefers-reduced-motion: no-preference) {
+  :where(
+    body,
+    .desktop-sidebar,
+    .drawer-inner,
+    .topbar,
+    .card,
+    .badge,
+    .sub,
+    .crumbs a,
+    .nav-group,
+    .guest,
+    .avatar,
+    .textarea,
+    .dropzone,
+    .privacy-note,
+    .form-footer,
+    .view-tabs,
+    .menu,
+    .tooltip,
+    .stat,
+    .role-cell small,
+    .bar-track,
+    .bar-track i,
+    .snapshot,
+    .company-mark,
+    .recent th,
+    .recent td,
+    .field-icon,
+    .upload-symbol,
+    .menu-label,
+    .count,
+    .page-header p,
+    .empty p,
+    .privacy-note p,
+    .form-footer p,
+    .legend,
+    .legend b,
+    .donut-label span,
+    .guest small,
+    .dropzone p,
+    .palette-dot
+  ) {
+    transition-property: background-color, border-color, color;
+    transition-duration: var(--motion-appearance);
+    transition-timing-function: var(--ease-out);
+  }
   .btn,
   .nav-link,
   .appearance,
-  .icon-btn {
+  .icon-btn,
+  .view-tabs a {
     transition:
-      background-color 0.14s,
-      color 0.14s;
+      background-color var(--motion-button) var(--ease-out),
+      color var(--motion-button) var(--ease-out),
+      transform var(--motion-button) var(--ease-out);
+  }
+  .shell {
+    transition: grid-template-columns var(--motion-sidebar) var(--ease-out);
+  }
+  .desktop-sidebar {
+    min-width: 0;
+    overflow-x: clip;
+  }
+  .desktop-sidebar .nav-text,
+  .desktop-sidebar .guest-text {
+    white-space: nowrap;
+  }
+  .compact .desktop-sidebar nav,
+  .compact .desktop-sidebar .sidebar-bottom {
+    width: 76px;
+  }
+  .menu[data-state="open"],
+  .tooltip:is([data-state="instant-open"], [data-state="delayed-open"]) {
+    animation: popover-in var(--motion-popover) var(--ease-out);
+  }
+  .menu[data-state="closed"],
+  .tooltip[data-state="closed"] {
+    animation: popover-out var(--motion-popover) var(--ease-out);
+    pointer-events: none;
+  }
+  @keyframes popover-in {
+    from {
+      opacity: 0;
+      transform: translateY(-5px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes popover-out {
+    from {
+      opacity: 1;
+      transform: none;
+    }
+    to {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
+}
+@media (max-width: 880px) and (prefers-reduced-motion: no-preference) {
+  .drawer,
+  .drawer::backdrop {
+    transition:
+      transform var(--motion-drawer) var(--ease-out),
+      opacity var(--motion-drawer) var(--ease-out),
+      display var(--motion-drawer) allow-discrete,
+      overlay var(--motion-drawer) allow-discrete;
+  }
+  .drawer {
+    transform: translateX(-100%);
+  }
+  .drawer::backdrop {
+    opacity: 0;
+  }
+  .drawer[open] {
+    transform: translateX(0);
+  }
+  .drawer[open]::backdrop {
+    opacity: 1;
+  }
+  .drawer:not([open]),
+  .drawer:not([open])::backdrop {
+    pointer-events: none;
+  }
+  @starting-style {
+    .drawer[open] {
+      transform: translateX(-100%);
+    }
+    .drawer[open]::backdrop {
+      opacity: 0;
+    }
   }
 }
 .nav-group {

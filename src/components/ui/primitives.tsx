@@ -1,3 +1,4 @@
+import { Reveal } from "./motion";
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 import { FileSearch, Plus } from "lucide-react";
@@ -33,13 +34,13 @@ export function PageHeader({
   children?: ReactNode;
 }) {
   return (
-    <header className="page-header">
+    <Reveal as="header" kind="page" className="page-header">
       <div>
         <h1>{title}</h1>
         <p>{description}</p>
       </div>
       {children}
-    </header>
+    </Reveal>
   );
 }
 export function NewAnalysis() {
@@ -52,7 +53,7 @@ export function NewAnalysis() {
 }
 export function EmptyState() {
   return (
-    <Card className="empty">
+    <Reveal className="card empty">
       <FileSearch size={36} />
       <h2>Your workspace is ready</h2>
       <p>
@@ -64,7 +65,7 @@ export function EmptyState() {
           Explore sample data
         </Link>
       </div>
-    </Card>
+    </Reveal>
   );
 }
 export function Skeleton({ className }: { className?: string }) {

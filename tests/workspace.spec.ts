@@ -24,6 +24,7 @@ async function capture(page: Page, name: string, width: number) {
 }
 for (const [width, height] of viewports) {
   test(`dashboard and upload at ${width} × ${height}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await page.setViewportSize({ width, height });
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(e.message));
@@ -117,6 +118,8 @@ test("palettes and appearance persist and follow the system", async ({
       await page.reload();
       await expect(html).toHaveAttribute("data-palette", palette);
       await expect(html).toHaveClass(new RegExp(theme));
+      // Compare settled colours after the last staggered card has appeared.
+      await expect(page.locator(".stat-4")).toHaveCSS("opacity", "1");
       await page.screenshot({ path: `test-results/${theme}-${palette}.png` });
       const result = await new AxeBuilder({ page })
         .withRules(["color-contrast"])

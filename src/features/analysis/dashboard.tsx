@@ -1,3 +1,10 @@
+import {
+  Reveal,
+  Counter,
+  ProgressFill,
+  TabIndicator,
+} from "@/components/ui/motion";
+import { duration, revealDelay } from "@/lib/motion";
 import Link from "next/link";
 import {
   Activity,
@@ -14,7 +21,6 @@ import {
 import type { LucideIcon } from "lucide-react";
 import {
   Badge,
-  Card,
   EmptyState,
   NewAnalysis,
   PageHeader,
@@ -30,25 +36,33 @@ import {
 function Stat({
   label,
   value,
+  suffix,
   hint,
   Icon,
   index,
 }: {
   label: string;
-  value: string | number;
+  value: number;
+  suffix?: string;
   hint: string;
   Icon: LucideIcon;
   index: number;
 }) {
   return (
-    <Card className={"stat stat-" + index}>
+    <Reveal
+      kind="stat"
+      delay={revealDelay.stats + (index - 1) * duration.statStagger}
+      className={"card stat stat-" + index}
+    >
       <div className="stat-top">
         <h3>{label}</h3>
         <Icon size={19} />
       </div>
-      <strong>{value}</strong>
+      <strong>
+        <Counter value={value} suffix={suffix} />
+      </strong>
       <p>{hint}</p>
-    </Card>
+    </Reveal>
   );
 }
 export function Contours() {
@@ -63,7 +77,7 @@ export function Contours() {
 function Snapshot({ sample }: { sample: Sample }) {
   return (
     <>
-      <section className="snapshot">
+      <Reveal className="snapshot" kind="banner" delay={revealDelay.banner}>
         <Contours />
         <div className="snapshot-content">
           <span className="sample-label">
@@ -82,11 +96,12 @@ function Snapshot({ sample }: { sample: Sample }) {
             </span>
           </p>
         </div>
-      </section>
+      </Reveal>
       <div className="stats">
         <Stat
           label="Match score"
-          value={matchScore(sample) + "%"}
+          value={matchScore(sample)}
+          suffix="%"
           hint="Weighted compatibility"
           Icon={Target}
           index={1}
@@ -114,7 +129,7 @@ function Snapshot({ sample }: { sample: Sample }) {
         />
       </div>
       <div className="chart-grid">
-        <Card className="chart-card">
+        <Reveal className="card chart-card" delay={revealDelay.charts}>
           <div className="card-title">
             <h2>Compatibility breakdown</h2>
             <Activity size={18} />
@@ -124,15 +139,13 @@ function Snapshot({ sample }: { sample: Sample }) {
             {categories(sample).map((c) => (
               <div className="bar-row" key={c.name}>
                 <span>{c.name}</span>
-                <div className="bar-track">
-                  <i style={{ width: c.value + "%" }} />
-                </div>
+                <ProgressFill value={c.value} />
                 <b>{Math.round(c.value)}%</b>
               </div>
             ))}
           </div>
-        </Card>
-        <Card className="chart-card">
+        </Reveal>
+        <Reveal className="card chart-card" delay={revealDelay.charts}>
           <div className="card-title">
             <h2>Skill distribution</h2>
             <Layers2 size={18} />
@@ -157,7 +170,7 @@ function Snapshot({ sample }: { sample: Sample }) {
               },
             ]}
           />
-        </Card>
+        </Reveal>
       </div>
     </>
   );
@@ -182,13 +195,13 @@ export function Dashboard({
           aria-current={!empty ? "page" : undefined}
           href="/dashboard?view=sample"
         >
-          Sample dashboard
+          Sample dashboard{!empty && <TabIndicator />}
         </Link>
         <Link
           aria-current={empty ? "page" : undefined}
           href="/dashboard?view=guest"
         >
-          My workspace
+          My workspace{empty && <TabIndicator />}
         </Link>
       </div>
       {empty ? (
@@ -196,7 +209,7 @@ export function Dashboard({
       ) : (
         <>
           <Snapshot sample={sample} />
-          <Card className="recent">
+          <Reveal className="card recent" delay={revealDelay.recent}>
             <div className="recent-heading">
               <h2>Recent analyses</h2>
               <Badge>Sample data</Badge>
@@ -216,8 +229,13 @@ export function Dashboard({
                 </tr>
               </thead>
               <tbody>
-                {samples.map((s) => (
-                  <tr key={s.id}>
+                {samples.map((s, index) => (
+                  <Reveal
+                    as="tr"
+                    kind="row"
+                    key={s.id}
+                    delay={index * duration.rowStagger}
+                  >
                     <td>
                       <span
                         className={"company-mark mark-" + s.id}
@@ -243,11 +261,11 @@ export function Dashboard({
                         <ArrowUpRight size={16} />
                       </Link>
                     </td>
-                  </tr>
+                  </Reveal>
                 ))}
               </tbody>
             </table>
-          </Card>
+          </Reveal>
         </>
       )}
     </>
