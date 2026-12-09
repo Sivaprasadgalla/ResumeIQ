@@ -1,0 +1,87 @@
+"use client";
+import { useRef, useState } from "react";
+import { FileText, UploadCloud, X } from "lucide-react";
+import { Button, Input } from "./primitives";
+export function FileUpload({
+  file,
+  size,
+  error,
+  busy,
+  onSelect,
+  onRemove,
+}: {
+  file: File | null;
+  size: string;
+  error: string;
+  busy: boolean;
+  onSelect: (files: File[]) => void;
+  onRemove: () => void;
+}) {
+  const picker = useRef<HTMLInputElement>(null);
+  const [drag, setDrag] = useState(false);
+  return (
+    <>
+      <Input
+        id="resume-pdf"
+        type="file"
+        accept=".pdf,application/pdf"
+        hidden
+        ref={picker}
+        aria-label="Résumé PDF"
+        onChange={(e) => {
+          const files = Array.from(e.target.files ?? []);
+          if (files.length) onSelect(files);
+          e.target.value = "";
+        }}
+      />
+      <div
+        className={
+          "dropzone" + (drag ? " dragging" : "") + (error ? " invalid" : "")
+        }
+        onDragOver={(e) => {
+          e.preventDefault();
+          setDrag(true);
+        }}
+        onDragLeave={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node | null))
+            setDrag(false);
+        }}
+        onDrop={(e) => {
+          e.preventDefault();
+          setDrag(false);
+          onSelect(Array.from(e.dataTransfer.files));
+        }}
+      >
+        <span className="upload-symbol">
+          {file ? <FileText /> : <UploadCloud />}
+        </span>
+        <strong className="filename">
+          {busy ? "Checking PDF…" : file ? file.name : "Drop your résumé here"}
+        </strong>
+        <p>{file ? size : "PDF format · Up to 4 MB"}</p>
+        <div className="actions">
+          <Button
+            id="choose-pdf"
+            type="button"
+            aria-invalid={!!error}
+            aria-describedby={error ? "pdf-error" : undefined}
+            onClick={() => picker.current?.click()}
+          >
+            {file ? "Replace file" : "Browse files"}
+          </Button>
+          {file && (
+            <Button type="button" onClick={onRemove} aria-label="Remove file">
+              <X size={14} />
+              Remove
+            </Button>
+          )}
+        </div>
+      </div>
+      {error && (
+        <p id="pdf-error" className="error" role="alert">
+          {error}
+        </p>
+      )}
+    </>
+  );
+}
