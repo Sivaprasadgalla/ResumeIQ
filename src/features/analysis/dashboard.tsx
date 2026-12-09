@@ -3,6 +3,7 @@ import {
   Counter,
   ProgressFill,
   TabIndicator,
+  SampleHeading,
 } from "@/components/ui/motion";
 import { duration, revealDelay } from "@/lib/motion";
 import Link from "next/link";
@@ -79,7 +80,7 @@ function Snapshot({ sample }: { sample: Sample }) {
     <>
       <Reveal className="snapshot" kind="banner" delay={revealDelay.banner}>
         <Contours />
-        <div className="snapshot-content">
+        <SampleHeading sampleId={sample.id}>
           <span className="sample-label">
             <FlaskConical size={13} />
             Sample analysis
@@ -95,7 +96,7 @@ function Snapshot({ sample }: { sample: Sample }) {
               {formatDate(sample)}
             </span>
           </p>
-        </div>
+        </SampleHeading>
       </Reveal>
       <div className="stats">
         <Stat

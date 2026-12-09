@@ -1310,6 +1310,11 @@ textarea:focus-visible,
   .shell {
     transition: grid-template-columns var(--motion-sidebar) var(--ease-out);
   }
+  .bar-track i {
+    transition:
+      width var(--motion-bar) var(--ease-out),
+      background-color var(--motion-appearance) var(--ease-out);
+  }
   .desktop-sidebar {
     min-width: 0;
     overflow-x: clip;

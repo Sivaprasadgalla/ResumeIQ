@@ -135,3 +135,30 @@ test("compatibility bars grow to the displayed values when their tracks enter vi
   expect(await growth).toBe(true);
   await expect(fill).toHaveCSS("transform", "none");
 });
+test("switching dashboard samples interpolates between compatibility values", async ({
+  page,
+}) => {
+  await page.goto("/dashboard", { waitUntil: "networkidle" });
+  const fill = page.locator(".bar-track i").nth(1);
+  await expect(fill).toHaveCSS("transform", "none");
+  const frames = fill.evaluate(async (el) => {
+    const track = el.parentElement!;
+    const values: number[] = [];
+    const start = performance.now();
+    while (performance.now() - start < 7000) {
+      const ratio =
+        el.getBoundingClientRect().width / track.getBoundingClientRect().width;
+      values.push(ratio);
+      if (Math.abs(ratio - 0.8) < 0.0002) break;
+      await new Promise<void>((r) => requestAnimationFrame(() => r()));
+    }
+    return values;
+  });
+  await page
+    .getByRole("link", { name: "View UX Designer sample", exact: true })
+    .click();
+  const values = await frames;
+  expect(values.some((v) => v > 0.81 && v < 0.89)).toBe(true);
+  expect(values.at(-1)).toBeCloseTo(0.8, 3);
+  await expect(page.locator(".snapshot-content")).toHaveCSS("opacity", "1");
+});

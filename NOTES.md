@@ -53,3 +53,5 @@ Motion 12.43 drives the viewport reveals, numeric counters, compatibility fills,
 Browser frame sampling caught the compatibility fill staying at zero width. The observer now measures the stationary track while Motion scales its child. A regression test scrolls the track into view and checks both intermediate frames and the final scale. Playwright also covers file selection and removal during transitions, drawer focus restoration, offscreen content under reduced motion, and appearance changes after the staggered cards settle.
 
 Verification passed for ESLint, strict TypeScript, Prettier, the production build and all 14 Playwright tests in Chrome on Windows. The viewport matrix covers widths from 360 to 1920 px. A separate frame recording verified intermediate values on the banner, first and last statistic cards, compatibility bar and donut.
+
+Switching roles in Recent analyses now transitions compatibility bars from the currently displayed percentages and gently reveals the incoming sample heading. The dashboard shell stays mounted during the change. A Playwright regression check measures the rendered experience bar between its 90% and 80% endpoints.
