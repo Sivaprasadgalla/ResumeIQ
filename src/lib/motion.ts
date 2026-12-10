@@ -24,6 +24,12 @@ export const duration = {
   popover: 0.275,
   button: 0.22,
   file: 0.4,
+  ring: 1.2,
+  skillCard: 0.55,
+  evidence: 0.375,
+  filter: 0.3,
+  review: 0.4,
+  copy: 0.275,
 } as const;
 export const motionStyles = {
   "--ease-out": `cubic-bezier(${ease.join(",")})`,

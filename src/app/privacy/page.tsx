@@ -1,33 +1,71 @@
-import { Reveal } from "@/components/ui/motion";
 import Link from "next/link";
+import { Reveal } from "@/components/ui/motion";
 import { Brand } from "@/components/layout/brand";
-import { Card } from "@/components/ui/primitives";
 export const metadata = { title: "Workspace privacy" };
 export default function Privacy() {
   return (
     <Reveal as="main" kind="page" className="public-page">
       <Brand />
-      <Card className="privacy-page">
+      <section className="card privacy-page">
         <h1>Workspace privacy</h1>
-        <h2>Résumé and job description</h2>
+        <h2>PDF extraction</h2>
         <p>
-          Both stay in this browser tab. The form checks your inputs locally.
-          Leaving the form or refreshing clears them.
+          Selecting a PDF uploads it to the ResumeIQ server. A temporary worker
+          reads its text layer in memory. Images are not transcribed. Check the
+          preview for missing text or incorrect reading order.
         </p>
-        <h2>Sample analyses</h2>
+        <h2>External processing</h2>
         <p>
-          All dashboard examples use fictional roles and synthetic results. No
-          AI provider receives your inputs in this version.
+          Analysis and letter generation each require consent. The server sends
+          resume text and the job description. For letters it also sends
+          supporting excerpts, the recipient details and your settings. Common
+          email addresses and phone numbers are masked. Names, addresses and
+          identifying career details may remain.
         </p>
-        <h2>Appearance preferences</h2>
         <p>
-          Your browser stores your chosen appearance and colour palette locally
-          so they apply on your next visit.
+          The processing provider may use unpaid-service inputs and outputs to
+          improve products, and human reviewers may process them under the
+          applicable terms. Use synthetic or non-personal source material with
+          the unpaid service. The provider instructs users to exclude personal,
+          sensitive and confidential information.{" "}
+          <a
+            className="underline"
+            href="https://ai.google.dev/gemini-api/terms"
+          >
+            Read the external service terms
+          </a>
+          .
+        </p>
+        <h2>This tab and device</h2>
+        <p>
+          The original file, extracted text, job description and edited letter
+          live in tab memory. Completed analyses are automatically saved in this
+          browser&apos;s IndexedDB, up to 10 reports. Reports may include
+          evidence excerpts, and a one-way fingerprint of the extracted resume
+          and job description is saved to reuse a matching result. The original
+          file, extracted resume text and full job description are not saved.
+          Other users of the same browser profile may access saved reports.
+          Delete individual reports or clear all history in Settings. Clearing
+          this site&apos;s browser data also removes them.
+        </p>
+        <p>Appearance preferences are stored locally.</p>
+        <h2>Exports and operational data</h2>
+        <p>
+          PDF and text downloads are created on this device. Downloaded files
+          and clipboard copies remain under your control after clearing the
+          workspace. Abuse protection can store temporary keyed identifiers,
+          counters and request locks. Shared storage does not retain source
+          documents, letters or analysis results.
+        </p>
+        <h2>Interpreting results</h2>
+        <p>
+          Compatibility scores estimate alignment with supplied requirements.
+          Check quotations and letter claims before applying.
         </p>
         <Link className="btn" href="/dashboard">
           Back to overview
         </Link>
-      </Card>
+      </section>
     </Reveal>
   );
 }

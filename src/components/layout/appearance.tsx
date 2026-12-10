@@ -13,6 +13,13 @@ import { palettes, paletteKey as key, paletteValue } from "@/lib/palette";
 function applyPalette(value: string) {
   document.documentElement.dataset.palette = paletteValue(value);
 }
+export function resetPalette() {
+  applyPalette("neutral");
+  try {
+    localStorage.removeItem(key);
+  } catch {}
+  window.dispatchEvent(new Event(key));
+}
 function sync(listener: () => void) {
   const onStorage = (event: StorageEvent) => {
     if (event.key === key || event.key === null) {
@@ -31,9 +38,16 @@ function snapshot() {
   return paletteValue(document.documentElement.dataset.palette ?? null);
 }
 
-export function AppearanceProvider({ children }: { children: ReactNode }) {
+export function AppearanceProvider({
+  children,
+  nonce,
+}: {
+  children: ReactNode;
+  nonce?: string;
+}) {
   return (
     <ThemeProvider
+      nonce={nonce}
       attribute="class"
       defaultTheme="system"
       enableSystem

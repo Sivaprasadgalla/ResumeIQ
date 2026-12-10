@@ -1,12 +1,50 @@
 "use client";
+
 import { motion } from "motion/react";
+import { Pie, PieChart, Tooltip } from "recharts";
 import { useQuietMotion } from "@/components/ui/motion";
 import { duration, ease } from "@/lib/motion";
-import { PieChart, Pie } from "recharts";
+
 type Slice = { name: string; value: number; fill: string };
-export function Distribution({ data }: { data: Slice[] }) {
+
+function DonutTooltip({
+  active,
+  payload,
+}: {
+  active?: boolean;
+  payload?: ReadonlyArray<{ name?: string; value?: number }>;
+}) {
+  if (!active || !payload?.length) return null;
+  const item = payload[0];
+  return (
+    <div className="tooltip">
+      <strong>{item.name}</strong>: {item.value}
+    </div>
+  );
+}
+
+export function Distribution({
+  data,
+  emptyMessage = "No skill-category requirements evaluated in this analysis.",
+}: {
+  data: Slice[];
+  emptyMessage?: string;
+}) {
   const reduced = useQuietMotion();
   const total = data.reduce((n, s) => n + s.value, 0);
+
+  if (total === 0) {
+    return (
+      <div className="distribution-empty" role="status">
+        <div className="donut-empty-ring" aria-hidden="true">
+          <strong>0</strong>
+          <span>skills</span>
+        </div>
+        <p className="sub">{emptyMessage}</p>
+      </div>
+    );
+  }
+
   return (
     <div className="distribution">
       <div className="donut" aria-hidden="true">
@@ -31,6 +69,10 @@ export function Distribution({ data }: { data: Slice[] }) {
               endAngle={-270}
               isAnimationActive={false}
             />
+            <Tooltip
+              wrapperStyle={{ pointerEvents: "none" }}
+              content={<DonutTooltip />}
+            />
           </PieChart>
         </motion.div>
         <div className="donut-label">
@@ -38,7 +80,7 @@ export function Distribution({ data }: { data: Slice[] }) {
           <span>skills</span>
         </div>
       </div>
-      <ul className="legend" aria-label={total + " required skills"}>
+      <ul className="legend" aria-label={total + " evaluated skills"}>
         {data.map((d) => (
           <li key={d.name}>
             <span className="legend-dot" style={{ background: d.fill }} />

@@ -6,7 +6,7 @@ export default function Analyze() {
     <>
       <PageHeader
         title="New analysis"
-        description="Pair your résumé with a job description to prepare a match."
+        description="Pair your resume with a job description to prepare a match."
       />
       <UploadForm />
     </>

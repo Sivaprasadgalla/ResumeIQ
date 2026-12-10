@@ -1,46 +1,56 @@
 # ResumeIQ
 
-ResumeIQ is a guest workspace for comparing a résumé with a job description. Phase 1 provides an interactive sample dashboard, an empty personal workspace, appearance preferences, and a private input-validation form.
+ResumeIQ compares a résumé with a job description and lets you inspect the evidence behind a compatibility estimate. Start with your résumé and target role. External processing requires explicit consent.
 
-## Local development
+![Workspace overview](docs/screenshots/release/empty-1440.png)
 
-Use Node.js 22.13 or later and pnpm 11.5.2. This phase runs without environment variables or service credentials.
+## Workspace
+
+- Upload a text-based PDF, check the extracted text and review the contact-masked preview.
+- Inspect the weighted score, supporting quotations, skill gaps and suggested rewrites.
+- Generate and edit a cover letter. Copy the edited text or download local TXT and A4 PDF files.
+- Export the full analysis.
+- Analyses save automatically in browser-local history (up to 10 reports); users can delete reports individually or clear the history.
+- Choose light, dark or system appearance with Neutral, Botanical, Warm or Lavender colours.
+
+The server computes a weighted average across technical skills (40%), experience (30%), keywords (20%) and qualifications (10%). Required requirements have twice the weight of preferred requirements. Partial matches receive half credit. Inapplicable categories redistribute their weights. The result estimates fit with the supplied text.
+
+## Run locally
+
+Use Node.js 22.13 or later in the 22.x series and pnpm 11.5.2. From the repository root:
 
 ```sh
 pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open [the landing page](http://localhost:3000), [the sample overview](http://localhost:3000/dashboard), or [the résumé form](http://localhost:3000/dashboard/analyze). **Launch workspace** opens the empty guest view. **Explore sample** opens the synthetic dashboard.
+Open [the landing page](http://localhost:3000). The workspace, settings and local editing work without service credentials. Copy the keys from [.env.example](.env.example) to an ignored local environment file. To try only PDF extraction in development, enable LOCAL_PDF_ENABLED. Production processing requires the distributed guard, verified unpaid model quotas, an explicit budget and consent. Run pnpm check:production before a hosted launch.
 
-## Verification
+## Engineering
+
+Next.js App Router combines server-rendered pages with client features built using strict TypeScript, Zustand, Tailwind, Radix, Motion and Recharts. A disposable unpdf worker extracts text. The server returns structured reports validated by Zod. Upstash Redis coordinates quotas and leases. IndexedDB stores completed reports and one-way input fingerprints locally; source documents and full job descriptions are not stored. pdfmake loads on demand to generate selectable local files.
 
 ```sh
 pnpm lint
 pnpm typecheck
 pnpm format:check
+pnpm test:unit
+pnpm test:redis
 pnpm build
-pnpm exec playwright install chromium
+pnpm exec playwright install chromium firefox webkit
 pnpm test
 ```
 
-The browser suite starts the production build on loopback port 3248. To use installed Google Chrome from PowerShell, set `$env:PLAYWRIGHT_CHANNEL = "chrome"` before running `pnpm test`. Use `pnpm start` to serve a completed production build on the default port.
+The Redis integration command requires redis-server and redis-cli on PATH on Linux, or the Windows Redis installation in Program Files. Browser tests use a separate loopback fixture and require no external credentials. All AI fixtures are synthetic.
 
-## Implementation
+## Documentation
 
-- `src/app` contains the App Router pages, dashboard shell entry point, loading state and design tokens.
-- `src/components` contains shared UI, navigation, appearance controls, the file picker and the Recharts donut.
-- `src/features/analysis` contains synthetic sample records and the dashboard. The match score is a weighted heuristic. Each sample row opens its corresponding overview.
-- `src/features/resume` contains client-side file and job-description validation. Choose or drop one PDF up to 4 MB and enter up to 15,000 characters. The form keeps both inputs in memory.
-- `src/lib` contains palette handling and class composition. `components.json` configures shadcn/ui aliases and Tailwind CSS variables.
-- `tests/workspace.spec.ts` exercises the two screens, all six target sizes, preference persistence, navigation, form behavior and automated accessibility checks.
-- `docs/` contains the original product, architecture, security and design plans. `NOTES.md` records implementation and QA results.
+| Engineering                                                             | Portfolio                                                              |
+| ----------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| [Architecture and directory map](docs/ARCHITECTURE.md)                  | [Case study](docs/PORTFOLIO-CASE-STUDY.md)                             |
+| [HTTP API](docs/API.md)                                                 | [Interview guide](docs/INTERVIEW-GUIDE.md)                             |
+| [Security, privacy and budgets](docs/SECURITY.md)                       | [Portfolio descriptions and résumé bullets](docs/PORTFOLIO-CONTENT.md) |
+| [Release checks and deployment instructions](docs/RELEASE-CHECKLIST.md) | [Actual browser screenshots](docs/screenshots/release/)                |
+| [Engineering notes](NOTES.md)                                           | [Change log](CHANGELOG.md)                                             |
 
-## Screenshots
-
-| Screen | Desktop | Mobile |
-| --- | --- | --- |
-| Sample dashboard | [1440 px](docs/screenshots/dashboard-1440.png) | [390 px](docs/screenshots/dashboard-390.png) |
-| Résumé upload | [1440 px](docs/screenshots/upload-1440.png) | [390 px](docs/screenshots/upload-390.png) |
-
-Boundary testing and the visual review use synthetic inputs. AI processing, PDF extraction and saved reports belong to later phases.
+A résumé can contain identifying details after contact masking. Google restricts the information suitable for unpaid services. Use synthetic or non-personal material. Extraction depends on the PDF text layer, model classifications require review, and the score is a heuristic. See the release checklist for current verification and hosting status.

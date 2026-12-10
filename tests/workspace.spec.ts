@@ -1,5 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { readFileSync } from "node:fs";
 import { mkdir } from "node:fs/promises";
 const viewports = [
   [1920, 1080],
@@ -38,8 +39,8 @@ for (const [width, height] of viewports) {
       ).toBeVisible();
       if (name === "dashboard") {
         await expect(
-          page.locator(".recharts-pie-sector").first(),
-        ).toBeAttached();
+          page.getByRole("heading", { name: "Your workspace is ready" }),
+        ).toBeVisible();
       }
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth),
@@ -58,7 +59,7 @@ for (const [width, height] of viewports) {
     expect(errors).toEqual([]);
   });
 }
-test("workspace views, samples, collapse, and mobile drawer", async ({
+test("real workspace, legacy URLs, collapse, and mobile drawer", async ({
   page,
 }) => {
   await page.goto("/");
@@ -67,21 +68,20 @@ test("workspace views, samples, collapse, and mobile drawer", async ({
     page.getByRole("heading", { name: "Your workspace is ready" }),
   ).toBeVisible();
   await page.screenshot({ path: "test-results/empty.png" });
-  await page.getByRole("link", { name: "Explore sample data" }).click();
-  await expect(page.getByText("87%", { exact: true }).first()).toBeVisible();
-  await page
-    .getByRole("link", { name: "View UX Designer sample", exact: true })
-    .click();
+  await page.goto("/dashboard?view=sample");
   await expect(
-    page.getByRole("heading", { name: "UX Designer", exact: true }),
+    page.getByRole("heading", { name: "Your workspace is ready" }),
   ).toBeVisible();
+  await expect(page.locator(".stat-1")).toHaveCount(0);
   await page.getByRole("button", { name: "Collapse sidebar" }).click();
   await expect(
     page.getByRole("button", { name: "Expand sidebar" }),
   ).toBeVisible();
   await page.screenshot({ path: "test-results/collapsed.png" });
-  await page.getByRole("link", { name: "Results (coming soon)" }).click();
-  await expect(page.getByRole("heading", { name: "Results" })).toBeVisible();
+  await page.getByRole("link", { name: "Cover letters" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Cover letters" }),
+  ).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });
   const open = page.getByRole("button", { name: "Open navigation" });
   await open.focus();
@@ -119,7 +119,7 @@ test("palettes and appearance persist and follow the system", async ({
       await expect(html).toHaveAttribute("data-palette", palette);
       await expect(html).toHaveClass(new RegExp(theme));
       // Compare settled colours after the last staggered card has appeared.
-      await expect(page.locator(".stat-4")).toHaveCSS("opacity", "1");
+      await expect(page.locator(".empty")).toHaveCSS("opacity", "1");
       await page.screenshot({ path: `test-results/${theme}-${palette}.png` });
       const result = await new AxeBuilder({ page })
         .withRules(["color-contrast"])
@@ -139,11 +139,11 @@ test("form validates, replaces, removes, and checks a dropped PDF locally", asyn
   page,
 }) => {
   await page.goto("/dashboard/analyze");
-  const input = page.getByLabel("Résumé PDF", { exact: true });
-  const analyze = page.getByRole("button", { name: "Analyze résumé" });
+  const input = page.getByLabel("Resume PDF", { exact: true });
+  const analyze = page.getByRole("button", { name: "Analyse resume" });
   await analyze.click();
   await expect(
-    page.getByText("Choose a résumé PDF before continuing."),
+    page.getByText("Choose a resume PDF before continuing."),
   ).toBeVisible();
   await expect(
     page.getByText("Paste the job description before continuing."),
@@ -193,15 +193,20 @@ test("form validates, replaces, removes, and checks a dropped PDF locally", asyn
   await expect(page.getByText("another.pdf")).toBeVisible();
   await page.getByRole("button", { name: "Remove file" }).click();
   await expect(page.getByText("another.pdf")).toHaveCount(0);
-  await page.locator(".dropzone").evaluate((el) => {
-    const dt = new DataTransfer();
-    dt.items.add(
-      new File(["%PDF-1.7"], "dropped.pdf", { type: "application/pdf" }),
-    );
-    el.dispatchEvent(
-      new DragEvent("drop", { bubbles: true, dataTransfer: dt }),
-    );
-  });
+  await page.locator(".dropzone").evaluate(
+    (el, bytes) => {
+      const dt = new DataTransfer();
+      dt.items.add(
+        new File([new Uint8Array(bytes)], "dropped.pdf", {
+          type: "application/pdf",
+        }),
+      );
+      el.dispatchEvent(
+        new DragEvent("drop", { bubbles: true, dataTransfer: dt }),
+      );
+    },
+    Array.from(readFileSync("tests/fixtures/resume.pdf")),
+  );
   await expect(page.getByText("dropped.pdf")).toBeVisible();
   const jd = page.getByRole("textbox", { name: "Job description" });
   await jd.fill("   ");
@@ -217,7 +222,7 @@ test("form validates, replaces, removes, and checks a dropped PDF locally", asyn
   });
   await analyze.click();
   await expect(
-    page.getByRole("status").filter({ hasText: "Your inputs are valid" }),
+    page.getByText("Confirm external processing before analysing."),
   ).toBeVisible();
   expect(submissions).toEqual([]);
   await page.reload();

@@ -1,5 +1,5 @@
 "use client";
-import { AnimatePresence, motion, animate, useInView } from "motion/react";
+import { motion, animate, useInView } from "motion/react";
 import {
   useLayoutEffect,
   useRef,
@@ -114,39 +114,5 @@ export function ProgressFill({ value }: { value: number }) {
         transition={{ ease, duration: reduced ? 0 : duration.bar }}
       />
     </div>
-  );
-}
-export function TabIndicator() {
-  const reduced = useQuietMotion();
-  return (
-    <motion.span
-      aria-hidden="true"
-      className="tab-indicator"
-      layoutId="dashboard-view-indicator"
-      transition={{ type: "tween", duration: reduced ? 0 : duration.tab, ease }}
-    />
-  );
-}
-
-export function SampleHeading({
-  sampleId,
-  children,
-}: {
-  sampleId: string;
-  children: ReactNode;
-}) {
-  const reduced = useQuietMotion();
-  return (
-    <AnimatePresence initial={false}>
-      <motion.div
-        className="snapshot-content"
-        key={sampleId}
-        initial={{ opacity: 0, y: reduced ? 0 : 6 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: reduced ? 0 : duration.section, ease }}
-      >
-        {children}
-      </motion.div>
-    </AnimatePresence>
   );
 }

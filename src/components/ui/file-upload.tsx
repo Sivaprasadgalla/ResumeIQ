@@ -29,7 +29,7 @@ function FileSummary({
         {file ? <FileText /> : <UploadCloud />}
       </span>
       <strong className="filename">
-        {busy ? "Checking PDF…" : file ? file.name : "Drop your résumé here"}
+        {busy ? "Checking PDF…" : file ? file.name : "Drop your resume here"}
       </strong>
       <p>{file ? size : "PDF format · Up to 4 MB"}</p>
     </motion.div>
@@ -60,7 +60,7 @@ export function FileUpload({
         accept=".pdf,application/pdf"
         hidden
         ref={picker}
-        aria-label="Résumé PDF"
+        aria-label="Resume PDF"
         onChange={(e) => {
           const files = Array.from(e.target.files ?? []);
           if (files.length) onSelect(files);

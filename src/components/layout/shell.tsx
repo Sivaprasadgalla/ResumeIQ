@@ -15,6 +15,7 @@ import {
   PanelLeftOpen,
   PenLine,
   ScanText,
+  Settings2,
   ShieldCheck,
   UserRound,
   X,
@@ -22,6 +23,7 @@ import {
 import { Brand } from "./brand";
 import { Appearance } from "./appearance";
 import { Tooltip } from "@/components/ui/menus";
+import { useWorkspaceStore } from "@/stores/workspace-store";
 const navigation = [
   { label: "Overview", href: "/dashboard", icon: LayoutDashboard },
   { label: "New analysis", href: "/dashboard/analyze", icon: FilePlus2 },
@@ -31,9 +33,10 @@ const navigation = [
     href: "/dashboard/skills",
     icon: ChartNoAxesColumn,
   },
-  { label: "Résumé optimizer", href: "/dashboard/optimizer", icon: PenLine },
+  { label: "Resume optimizer", href: "/dashboard/optimizer", icon: PenLine },
   { label: "Cover letters", href: "/dashboard/cover-letter", icon: FileText },
   { label: "Analysis history", href: "/dashboard/history", icon: History },
+  { label: "Settings", href: "/dashboard/settings", icon: Settings2 },
 ];
 function Sidebar({
   compact,
@@ -43,6 +46,7 @@ function Sidebar({
   onClose?: () => void;
 }) {
   const path = usePathname();
+  const resetWorkspace = useWorkspaceStore((state) => state.resetWorkspace);
   return (
     <>
       <div className="brand-row">
@@ -59,14 +63,16 @@ function Sidebar({
       </div>
       <nav aria-label="Workspace navigation">
         {navigation.map(({ label, href, icon: Icon }, i) => {
-          const soon = i > 1;
           const item = (
             <Link
               href={href}
               className="nav-link"
-              aria-label={label + (soon ? " (coming soon)" : "")}
+              aria-label={label}
               aria-current={path === href ? "page" : undefined}
-              onClick={onClose}
+              onClick={() => {
+                if (href === "/dashboard/analyze") resetWorkspace();
+                onClose?.();
+              }}
             >
               <Icon size={18} />
               <span className="nav-text">{label}</span>
@@ -74,24 +80,18 @@ function Sidebar({
           );
           return (
             <div key={href}>
-              {(i === 0 || i === 2) && (
+              {(i === 0 || i === 2 || i === 5) && (
                 <p className="nav-group">
                   {i === 0 ? (
                     "Workspace"
+                  ) : i === 2 ? (
+                    "Analysis tools"
                   ) : (
-                    <>
-                      Analysis tools <span className="soon">Soon</span>
-                    </>
+                    <>Workspace tools</>
                   )}
                 </p>
               )}
-              {compact ? (
-                <Tooltip label={label + (soon ? " · Coming soon" : "")}>
-                  {item}
-                </Tooltip>
-              ) : (
-                item
-              )}
+              {compact ? <Tooltip label={label}>{item}</Tooltip> : item}
             </div>
           );
         })}

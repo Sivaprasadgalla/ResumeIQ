@@ -1,16 +1,14 @@
-import { Dashboard } from "@/features/analysis/dashboard";
-import { samples } from "@/features/analysis/sample-data";
+import { PageHeader } from "@/components/ui/primitives";
+import { MyWorkspaceView } from "@/features/analysis/my-workspace";
 export const metadata = { title: "Workspace overview" };
-export default async function Page({
-  searchParams,
-}: {
-  searchParams: Promise<{ view?: string; sample?: string }>;
-}) {
-  const params = await searchParams;
+export default function Page() {
   return (
-    <Dashboard
-      empty={params.view === "guest"}
-      sample={samples.find((s) => s.id === params.sample) ?? samples[0]}
-    />
+    <>
+      <PageHeader
+        title="Workspace overview"
+        description="Your latest analysis and saved reports."
+      />
+      <MyWorkspaceView />
+    </>
   );
 }

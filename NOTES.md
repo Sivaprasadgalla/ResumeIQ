@@ -1,5 +1,24 @@
 # Engineering notes
 
+## Deployment readiness review - 10 December 2026
+
+Local lint, formatting, strict TypeScript, 30 unit tests, the isolated Redis integration and optimized production build passed. The build warns that metadataBase falls back to localhost because SITE_URL is unset locally. `pnpm check:production` fails until SITE_URL is set to the deployed HTTPS origin. Playwright did not finish cleanly after the automatic history changes; rerun the browser suite before release. No hosted Vercel/Upstash smoke test or hosted CI run is recorded. Review repository history for the previously found credential-like example and rotate it at its issuer if it was real. See docs/RELEASE-CHECKLIST.md; public launch remains gated.
+
+## Production workspace update · 10 December 2026
+
+The dashboard shows the user's active analysis, the latest locally saved analysis after refresh, or an upload prompt. Completed analysis reports save automatically in IndexedDB, up to 10 records, with one-way input fingerprints for matching repeats without a new analysis request. Users can delete individual reports or clear all history. Test fixtures remain confined to QA. Hosted processing still requires Redis credentials, a rate-limit secret and a verified daily processing quota. Set SITE_URL to the deployment origin and verify the upload-to-report flow on that host before launch.
+
+## Quota-aware model routing · 10 December 2026
+
+The active Upstash free database is resumeiq in ap-south-1. The app now uses a shared server-only Redis client, an explicit free-tier model registry, 80% per-model utilization budgets, per-model atomic request/token counters and bounded fallback attempts. Verified API identifiers are gemini-3.1-flash-lite, gemini-3.5-flash-lite, gemini-3.8-flash, gemini-3.6-flash and gemini-3-flash-preview, subject to the environment allowlist. A synthetic production-build smoke request reached the route but local Node HTTPS rejected the Redis certificate chain. PowerShell reached the same Redis endpoint with PONG. Hosted Node verification remains required.
+
+## Remaining implementation checklist · 9 December 2026
+
+- [x] Inventory routes, existing uncommitted implementation, contracts and tests. Clean the credential-like example value. The owner must rotate it if issued.
+- [x] Phase 5 workspace tools and optional summary history implemented. First matrix covered 16 public and populated views at 10 sizes, with zero overflow or axe findings in the scanned views. Subsequent release runs cover the editor download journey.
+- [x] Phase 6 protection implemented. Local Redis Lua contention, duplicate reservation, expiry and ownership tests passed. Hosted Upstash and Gemini remain gated. Initial production-build browser checks identified a localhost/127.0.0.1 origin mismatch, corrected before final verification.
+- [x] Phase 7 local release documentation, 10-size browser matrix, visual QA, portfolio assets and deployment assessment recorded in docs/RELEASE-CHECKLIST.md. Production launch remains gated by hosted verification and key rotation if applicable.
+
 Planning: guest-first, no permanent server résumé storage, deterministic scoring arithmetic, synthetic demo fallback. Record actual implementation decisions and test results here.
 
 ## Phase 1 · 9 December 2026
@@ -28,17 +47,17 @@ The résumé form checks the extension, MIME type when supplied, nonempty size, 
 
 ### Verification
 
-| Check | Result |
-| --- | --- |
-| ESLint, strict TypeScript, Prettier | Passed |
-| Production build | Passed. Production server responded locally. |
-| Playwright on installed Google Chrome | 9 of 9 passed |
-| Dashboard and upload viewport matrix | 1920 × 1080, 1440 × 900, 1024 × 768, 768 × 1024, 390 × 844 and 360 × 800 passed |
-| Page-level horizontal overflow and uncaught page errors | None observed on either screen in the viewport matrix |
-| Automated accessibility scans | No axe violations in the configured WCAG A/AA rule sets on the two screens across the six sizes |
-| Appearance and palettes | Light and dark contrast scans passed with Neutral, Botanical, Warm and Lavender. Refresh persistence and system colour-scheme changes passed. |
-| Navigation | Sample selection, empty guest state, sidebar collapse, future-tool route, mobile drawer, Escape and focus restoration passed |
-| Form | Native picker, replacement, removal, drop, invalid extension, invalid header, empty and oversized PDFs, exact size and text limits, whitespace rejection, valid submission without a network write and clearing on refresh passed |
+| Check                                                   | Result                                                                                                                                                                                                                            |
+| ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ESLint, strict TypeScript, Prettier                     | Passed                                                                                                                                                                                                                            |
+| Production build                                        | Passed. Production server responded locally.                                                                                                                                                                                      |
+| Playwright on installed Google Chrome                   | 9 of 9 passed                                                                                                                                                                                                                     |
+| Dashboard and upload viewport matrix                    | 1920 × 1080, 1440 × 900, 1024 × 768, 768 × 1024, 390 × 844 and 360 × 800 passed                                                                                                                                                   |
+| Page-level horizontal overflow and uncaught page errors | None observed on either screen in the viewport matrix                                                                                                                                                                             |
+| Automated accessibility scans                           | No axe violations in the configured WCAG A/AA rule sets on the two screens across the six sizes                                                                                                                                   |
+| Appearance and palettes                                 | Light and dark contrast scans passed with Neutral, Botanical, Warm and Lavender. Refresh persistence and system colour-scheme changes passed.                                                                                     |
+| Navigation                                              | Sample selection, empty guest state, sidebar collapse, future-tool route, mobile drawer, Escape and focus restoration passed                                                                                                      |
+| Form                                                    | Native picker, replacement, removal, drop, invalid extension, invalid header, empty and oversized PDFs, exact size and text limits, whitespace rejection, valid submission without a network write and clearing on refresh passed |
 
 Visual review covered both screens on desktop, tablet and mobile, the eight light/dark palette combinations, the empty state, the collapsed sidebar and the mobile drawer. During review the future-tool badges were consolidated to keep sidebar labels on one line. The accessibility pass exposed a focusable element in the decorative donut. The chart and pie now yield keyboard navigation to the accessible text legend and page controls. Neutral selection also now restores explicitly on refresh.
 
@@ -55,3 +74,68 @@ Browser frame sampling caught the compatibility fill staying at zero width. The 
 Verification passed for ESLint, strict TypeScript, Prettier, the production build and all 14 Playwright tests in Chrome on Windows. The viewport matrix covers widths from 360 to 1920 px. A separate frame recording verified intermediate values on the banner, first and last statistic cards, compatibility bar and donut.
 
 Switching roles in Recent analyses now transitions compatibility bars from the currently displayed percentages and gently reveals the incoming sample heading. The dashboard shell stays mounted during the change. A Playwright regression check measures the rendered experience bar between its 90% and 80% endpoints.
+
+## Phase 2 · Résumé processing and validation
+
+The upload form now posts a single PDF to `/api/v1/resume/parse`. The Node.js handler bounds the multipart body before decoding it, checks the file metadata and signature, and starts a disposable unpdf worker. The worker verifies the PDF terminator, visits every page, preserves line endings supplied by the text layer, and rejects protected documents, unusable text and excessive input. Normalization, contact masking, limits and response types are shared through the PDF and résumé modules. API.md documents the response and SECURITY.md records the process, time and memory boundaries.
+
+The form continues using its component-scoped memory. Phase 1 had no Zustand store or cross-route consumer, and unmounting the form clears the sensitive state. AbortController cancels superseded requests and prevents stale responses from updating the preview. Analyze prepares typed redacted text and a validated job description for a future analysis step. The original preview stays available for verification. The privacy notice appears before the file picker.
+
+Key additions are the App Router parse endpoint, `src/lib/pdf/{extract-worker.mjs,service.ts,text.ts}`, the extraction panel, worker tracing configuration, six synthetic PDF fixtures and parse tests. Updates cover validation, the existing form, the privacy page, setup and API documentation, and screenshot assets. The trace includes the worker source and unpdf dependency for Node.js builds.
+
+Extraction depends on the embedded text layer. Columns and complex layouts may read in a different order from the printed page. Partial image-only pages can yield incomplete results. Contact masking does not guarantee anonymity. The parser has no OCR or AI integration.
+
+### Phase 2 review and hardening · 9 December 2026
+
+- `pdfIssue` in `src/features/resume/validation.ts` now permits empty (`""`), `application/x-pdf`, and `application/octet-stream` MIME types alongside `application/pdf` when the `.pdf` extension and `%PDF-` five-byte header match, because browsers serialize `File` objects with an empty `type` as `application/octet-stream` inside `FormData`. Explicit non-PDF MIME types (`text/plain`, etc.) still return HTTP 415.
+- `tests/parse.spec.ts` now also verifies empty-MIME client validation, `application/octet-stream` multipart handling, drag-and-drop end-to-end extraction, mid-flight replacement superseding an earlier request, and `axe-core` WCAG A/AA scans on the expanded preview and error/retry states.
+- Verification after the final code edit: `pnpm lint`, `pnpm typecheck`, `pnpm format:check`, `pnpm exec next build --webpack`, and all 22 Playwright tests (`PLAYWRIGHT_CHANNEL=chrome`) passed. Default `pnpm build` (Next.js 16.4.6 Turbopack) panicked on this Windows host while spawning the PostCSS loader process for `geist` (`Failed to write app endpoint /page`), so production verification used `--webpack`. State remains component-scoped in `UploadForm` without Zustand until Phase 3 adds cross-route consumers.
+
+## Phase 3 · Gemini AI integration and deterministic scoring · 9 December 2026
+
+### Implementation
+
+- Installed `ai` (`7.1.1`), `@ai-sdk/google` (`4.0.133`), `zustand` (`5.1.0`), and `vitest` (`5.1.2`). Inspected installed AI SDK v7 types and docs to use `streamText` with `Output.object({ schema })`, `instructions`, and `result.stream` (avoiding deprecated `streamObject`, `system`, and `fullStream`).
+- `src/schemas/analysis.ts` defines strict Zod request, raw AI output, evaluated report, and SSE stream event contracts (`PROMPT_VERSION = "1.0.0"`, `SCORING_VERSION = "1.0.0"`, `MAX_ANALYSIS_BODY_BYTES = 64 KiB`).
+- `src/lib/scoring/engine.ts` verifies quoted requirement evidence and suggestion `original` snippets against normalized source text (downgrading unverified requirements to `not_evidenced` and dropping ungrounded suggestions), deduplicates requirements within categories and across `skills`/`keywords`, applies category weights (`40/30/20/10`) and priority weights (`required: 2`, `preferred: 1`) with match values (`1 / 0.5 / 0`), redistributes empty category weights proportionally, guards bounds/division-by-zero, and rounds only `matchScore` once.
+- `src/lib/ai/{config,errors,prompts,provider,service,handler}.ts` configure server-only `@ai-sdk/google` access, verify `GEMINI_MODEL` against structured-output-capable Gemini Flash models (`gemini-3.1-flash-lite-preview` in `.env.example`), apply `thinkingConfig: { thinkingLevel: "minimal" }` on supported Gemini 3.x models, gate live calls behind `LIVE_AI_ENABLED=true`, escape prompt boundary delimiters (`</resume_text>`, `</job_description>`), bound output tokens (`4096`), timeouts (`90s` total / `60s` first-chunk / `30s` inter-chunk), and transient retries (`1` retry for `provider_unavailable` 503 spikes), and map provider/auth/quota/safety/validation/abort errors to safe codes.
+- `src/schemas/analysis.ts` separates `aiModelOutputSchema` (passed to Gemini `Output.object`, omitting `minLength`/`maxLength`/`minItems`/`maxItems` constraints that exceed Gemini's constrained-decoding state budget) from strict post-stream `aiAnalysisSchema` server validation.
+- `src/app/api/v1/analysis/route.ts` runs on the Node.js runtime, normalizes and redacts contact identifiers server-side, sets `Cache-Control: no-store`, and streams SSE `progress`, `complete`, and `error` events.
+- `src/stores/workspace-store.ts` provides a memory-only Zustand store (no persistence) for upload, extraction, job description, consent, stage, report, and error state. `UploadForm` and `DevAnalysisPreview` (`src/features/analysis/dev-preview.tsx`) add external AI consent, duplicate-submission prevention, `AbortController` cancellation, retry recovery, and a clearly labeled Phase 3 development preview.
+
+### Verification
+
+- `pnpm lint` (`eslint . --max-warnings=0`), `pnpm typecheck`, and `pnpm format:check` passed.
+- `pnpm test:unit` (`vitest run`): 13 / 13 passed across `tests/unit/scoring-and-schemas.test.ts` and `tests/unit/analysis-api.test.ts` using `MockLanguageModelV4` (no live Gemini quota consumed).
+- `pnpm exec next build --webpack`: Passed (default Turbopack `pnpm build` still panics on this Windows host).
+- `PLAYWRIGHT_CHANNEL=chrome pnpm test`: 24 / 24 passed across `tests/analysis.spec.ts`, `tests/parse.spec.ts`, `tests/motion.spec.ts`, and `tests/workspace.spec.ts` using mocked `/api/v1/analysis` SSE responses.
+- **Live Gemini smoke test**: Passed against `POST /api/v1/analysis` using `.env.local` (`GEMINI_MODEL=gemini-3.1-flash-lite-preview`) on a realistic multi-section résumé/JD: returned HTTP `200`, streamed all five `progress` stages and `complete` (`matchScore: 83`, verified evidence, `1782` total tokens, `44471 ms`). Live testing revealed that Google AI Studio returned `404` for `gemini-2.5-flash` on new keys, returned `503` demand spikes on `gemini-3.5-flash-lite`, burned >20–45s in default thinking mode without `thinkingLevel: "minimal"`, and rejected overly constrained JSON Schema FSM bounds until `aiModelOutputSchema` was separated. Credentials were moved out of git-tracked `.env.example` into gitignored `.env.local`.
+
+## Phase 4 · Analysis results, skill gap analysis, and résumé optimizer · 9 December 2026
+
+### Implementation
+
+- Replaced the Phase 3 inline development preview (`dev-preview.tsx`) and connected `UploadForm` to redirect automatically to `/dashboard/results` upon successful analysis completion.
+- Implemented pure selectors and transformation utilities in `src/features/analysis/selectors.ts` and extended `src/stores/workspace-store.ts` with transient `skillFilters` and `reviewedSuggestions` state (automatically reset when a new analysis completes or cleared; zero `localStorage` or `IndexedDB` persistence).
+- Implemented `/dashboard/results` (`src/features/analysis/results-view.tsx`) with `AnalysisSummaryBanner`, animated `ScoreRing` (1200 ms), `AnalysisStatGrid` using `Counter`, `CompatibilityBreakdownCard` handling non-applicable (`N/A`) categories without rendering `0%`, `Distribution` donut chart with Recharts tooltips and empty-skills fallback, AI strengths/gaps/missing-evidence cards, and navigation actions.
+- Implemented `/dashboard/skills` (`src/features/analysis/skills-view.tsx`) with summary strip, search, status/priority/category filters, gap prioritization (`required` + `not_evidenced` first), icon+label `RequirementStatusBadge`, and `AnimatePresence` evidence/explanation expansion (`375 ms`).
+- Implemented `/dashboard/optimizer` (`src/features/analysis/optimizer-view.tsx`) with side-by-side desktop / stacked mobile comparison cards, section filtering, `Mark as reviewed` progress bar (`400 ms`), and individual + bulk `CopyActionButton` (`275 ms` feedback with clipboard error fallback).
+- Integrated `MyWorkspaceView` (`src/features/analysis/my-workspace.tsx`) into `/dashboard?view=guest` so real analyses render there while keeping `Sample dashboard` and mock `Recent analyses` strictly separated. Updated `Shell` navigation and `[tool]/page.tsx` so `Results`, `Skill insights`, and `Résumé optimizer` are active routes while `Cover letters` and `Analysis history` remain marked `Soon`.
+
+### Verification
+
+- `pnpm lint` (`eslint . --max-warnings=0`), `pnpm typecheck`, and `pnpm format:check` passed.
+- `pnpm test:unit` (`vitest run`): 18 / 18 passed across `tests/unit/phase4-results.test.ts`, `tests/unit/scoring-and-schemas.test.ts`, and `tests/unit/analysis-api.test.ts`.
+- `pnpm exec next build --webpack`: Passed (all 14 pages and both Node.js API routes built cleanly; default Turbopack `pnpm build` still panics on this Windows host).
+- `PLAYWRIGHT_CHANNEL=chrome pnpm test`: 25 / 25 passed across `tests/analysis.spec.ts`, `tests/parse.spec.ts`, `tests/motion.spec.ts`, and `tests/workspace.spec.ts`, covering redirect, results/skills/optimizer/workspace flows, clipboard copy, review progress, empty states, light/dark + all palettes, `axe-core` WCAG A/AA scans, and all six viewports (`1920` to `360` px).
+- Visually inspected captured desktop and mobile screenshots in `docs/screenshots/{results-light-1440,results-dark-1440,skills-1440,optimizer-1440,results-390,skills-390,optimizer-390,workspace-real-1440,results-empty-1440}.png`. During visual review, adjusted mobile `.compact-heading` stacking and action alignment in `src/app/globals.css`. Video recordings were not captured.
+
+## Landing page typography and layout
+
+Reworked the public home page with sentence-case English copy, the plain spelling resume, a responsive document illustration and direct descriptions of the workspace tools.
+
+## Site-wide English typography
+
+Standardised the spelling of resume across navigation, forms, reports, exports, metadata and recovery messages. Aligned the analysis action with its progress label, removed a doubled separator in the report footer and eased heading spacing.
+
+Added a secret-safe production configuration check. The local environment has a generated request-signing secret. Hosted Redis access, the production origin and a verified daily budget are still required.

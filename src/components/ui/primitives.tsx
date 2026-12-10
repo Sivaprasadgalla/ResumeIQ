@@ -57,13 +57,10 @@ export function EmptyState() {
       <FileSearch size={36} />
       <h2>Your workspace is ready</h2>
       <p>
-        Start with a résumé and a job description, or explore a sample match.
+        Upload your resume and add a job description to see your first report.
       </p>
       <div className="actions">
         <NewAnalysis />
-        <Link className="btn" href="/dashboard?view=sample">
-          Explore sample data
-        </Link>
       </div>
     </Reveal>
   );
