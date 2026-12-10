@@ -4,7 +4,6 @@ import { AnalysisError } from "./errors";
 export const SUPPORTED_STRUCTURED_FLASH_MODELS = new Set(supportedModels);
 
 export const MINIMAL_THINKING_FLASH_MODELS = new Set([
-  "gemini-3.8-flash",
   "gemini-3.6-flash",
   "gemini-3.5-flash-lite",
   "gemini-3.1-flash-lite",

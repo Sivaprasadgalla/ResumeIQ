@@ -55,7 +55,11 @@ for (const [key, max] of Object.entries({
   ANALYSIS_OUTPUT_TOKENS: 4096,
   LETTER_OUTPUT_TOKENS: 1800,
 })) {
-  if (!env[key] && key !== "DAILY_AI_REQUEST_LIMIT") continue;
+  if (!env[key] && key === "DAILY_AI_REQUEST_LIMIT") {
+    issues.push(key + " is required.");
+    continue;
+  }
+  if (!env[key]) continue;
   const value = Number(env[key]);
   if (!Number.isSafeInteger(value) || value < 1 || value > max)
     issues.push(key + " must be an integer between 1 and " + max + ".");
