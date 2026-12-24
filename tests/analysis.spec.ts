@@ -2,6 +2,7 @@ import { mkdir } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { runMockedAnalysis, encodeSse, mockReport } from "./fixtures/analysis";
+import { openUpload } from "./fixtures/upload";
 const analysisEndpoint = "/api/v1/analysis";
 test("analysis redirects to results, powers skills/optimizer/workspace, and passes accessibility", async ({
   page,
@@ -235,7 +236,7 @@ test("supports dark mode, palettes, responsive viewports, and mobile screenshots
 test("supports cancellation and retry recovery on analysis errors", async ({
   page,
 }) => {
-  await page.goto("/dashboard/analyze");
+  await openUpload(page);
   await page
     .locator("input[type=file]")
     .setInputFiles("tests/fixtures/resume.pdf");

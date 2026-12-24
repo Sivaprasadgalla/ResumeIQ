@@ -7,6 +7,7 @@ import {
   validatePdf,
   prepareInputs,
 } from "../src/features/resume/validation";
+import { openUpload } from "./fixtures/upload";
 const endpoint = "/api/v1/resume/parse";
 const fixture = (name: string) =>
   readFileSync("tests/fixtures/" + name + ".pdf");
@@ -140,7 +141,7 @@ for (const [width, theme] of [
   test("extracted preview at " + width, async ({ page }) => {
     await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
     await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
-    await page.goto("/dashboard/analyze");
+    await openUpload(page);
     await page
       .locator("input[type=file]")
       .setInputFiles("tests/fixtures/two-pages.pdf");
@@ -169,7 +170,7 @@ for (const [width, theme] of [
 test("recover from processing errors and ignore removed in-flight uploads", async ({
   page,
 }) => {
-  await page.goto("/dashboard/analyze");
+  await openUpload(page);
   const input = page.locator("input[type=file]");
   await page.route(
     endpoint,

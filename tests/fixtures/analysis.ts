@@ -3,6 +3,7 @@ import type {
   AnalysisReport,
   AnalysisStreamEvent,
 } from "../../src/schemas/analysis";
+import { openUpload } from "./upload";
 
 const analysisEndpoint = "/api/v1/analysis";
 
@@ -142,7 +143,7 @@ export async function runMockedAnalysis(
   report: AnalysisReport = mockReport,
   expectCacheHit = false,
 ) {
-  await page.goto("/dashboard/analyze");
+  await openUpload(page);
   await page
     .locator("input[type=file]")
     .setInputFiles("tests/fixtures/resume.pdf");
