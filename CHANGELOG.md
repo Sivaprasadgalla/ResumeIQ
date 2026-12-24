@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Added a confirmation before "New analysis", "Clear workspace" or "Clear results" discards unsaved work.
+- Shared one claim word list between the rewrite filter and the cover letter check, and widened it.
+- Asked the model to score every preferred item and every gap it reports.
+- Removed product branding from cover letter files and added wait times to limit messages.
+- Fixed shrinking sidebar icons, missing page titles, the saved report breadcrumb and singular counts.
 - Added `pnpm compare:models` to compare Gemini models on synthetic resumes.
 - Removed the sample dashboard, preset roles and sample PDF export. Old sample URLs now open the user's actual workspace.
 

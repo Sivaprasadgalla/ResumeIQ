@@ -29,6 +29,10 @@ describe("cover letter claim check", () => {
       "I regularly collaborated with designers on a shared component library to maintain consistency across the interface.",
       ["consistency"],
     ],
+    [
+      "My experience with React has allowed me to contribute effectively to data-driven decision-making processes in my previous roles.",
+      ["effectively", "data-driven", "decision-making"],
+    ],
   ])("flags: %s", (sentence, expected) =>
     expect(terms(sentence)).toEqual(expected),
   );

@@ -23,7 +23,7 @@ import {
 import { Brand } from "./brand";
 import { Appearance } from "./appearance";
 import { Tooltip } from "@/components/ui/menus";
-import { useWorkspaceStore } from "@/stores/workspace-store";
+import { hasUnsavedWork, useWorkspaceStore } from "@/stores/workspace-store";
 const navigation = [
   { label: "Overview", href: "/dashboard", icon: LayoutDashboard },
   { label: "New analysis", href: "/dashboard/analyze", icon: FilePlus2 },
@@ -69,8 +69,21 @@ function Sidebar({
               className="nav-link"
               aria-label={label}
               aria-current={path === href ? "page" : undefined}
-              onClick={() => {
-                if (href === "/dashboard/analyze") resetWorkspace();
+              onClick={(event) => {
+                // A modified click opens another tab and leaves this one alone.
+                if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+                if (href === "/dashboard/analyze") {
+                  if (
+                    hasUnsavedWork(useWorkspaceStore.getState()) &&
+                    !confirm(
+                      "Start a new analysis? This clears the current resume, job description and cover letter. Saved reports stay in Analysis history.",
+                    )
+                  ) {
+                    event.preventDefault();
+                    return;
+                  }
+                  resetWorkspace();
+                }
                 onClose?.();
               }}
             >
@@ -133,7 +146,9 @@ export function Shell({ children }: { children: ReactNode }) {
     return () => desktop.removeEventListener("change", close);
   }, []);
   const path = usePathname();
-  const current = navigation.find((n) => n.href === path)?.label ?? "Workspace";
+  const current =
+    navigation.find((n) => n.href === path)?.label ??
+    (path.startsWith("/dashboard/history/") ? "Saved report" : "Workspace");
   return (
     <div className={"shell" + (compact ? " compact" : "")}>
       <a className="skip" href="#main">

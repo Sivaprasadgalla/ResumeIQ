@@ -1,3 +1,4 @@
+import { OUTCOME_TERMS, STRENGTH_TERMS } from "@/lib/scoring/claim-terms";
 import { normalizeForEvidence } from "@/lib/scoring/engine";
 
 export type LetterClaim = {
@@ -16,11 +17,9 @@ export type LetterSources = {
 };
 
 // Self-assessment is a claim wherever it appears.
-const STRENGTH =
-  "extensive|expert|deep|proven|speciali[sz]|instrumental|integral|led\\b|spearhead|mentor";
+const STRENGTH = STRENGTH_TERMS;
 // Outcomes and scope are claims unless the sentence is about future work.
-const OUTCOME =
-  "architect|consisten|stabil|efficien|streamlin|improv|increas|reduc|enhanc|optimi[sz]|accelerat|maximi[sz]|minimi[sz]|ensur|robust|scalab|seamless|strateg|rigorous|sharpen|complex|productiv|velocity|impact|significant|quality|user-focused|lead(?!\\p{L}*\\s+to\\b)";
+const OUTCOME = `${OUTCOME_TERMS}|lead(?!\\p{L}*\\s+to\\b)`;
 const INTENT =
   /\b(?:eager|interested|interest in|look forward|looking forward|excited|opportunity|drawn to|hope to|thank you|appreciate)\b/i;
 const NUMBER_WORDS: Record<string, string> = Object.fromEntries(
