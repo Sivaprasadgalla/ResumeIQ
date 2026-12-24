@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { findUnsupportedClaims } from "@/features/letter/claims";
 import { safeFilename } from "@/features/exports/documents";
 import { pdfDefinition } from "@/features/exports/pdf";
 import { ANALYSIS_INSTRUCTIONS } from "@/lib/ai/prompts";
@@ -20,6 +21,40 @@ describe("audit fixes", () => {
       ),
     ).toBe(true);
     expect(check("Reviewed two junior developers' pull requests.")).toBe(false);
+  });
+
+  it("accepts RESTful only when the resume names REST", () => {
+    const flagged = (line: string) =>
+      addsUnsupportedClaim(
+        line,
+        "Developed RESTful APIs in Java.",
+        normalizeForEvidence(line),
+      );
+    expect(flagged("Developed REST APIs in Java.")).toBe(false);
+    expect(flagged("Developed APIs in Java for a restaurant.")).toBe(true);
+    const letter = (resume: string) =>
+      findUnsupportedClaims("I developed RESTful APIs in Java.", {
+        resume,
+        job: "",
+        names: [],
+      });
+    expect(letter("Developed REST APIs in Java.")).toEqual([]);
+    expect(letter("Developed APIs in Java.")).toHaveLength(1);
+  });
+
+  it("keeps the safe rewrites shown to the model", () => {
+    const pairs = Array.from(
+      ANALYSIS_INSTRUCTIONS.matchAll(/"([^"]+)" to "([^"]+)"/g),
+    );
+    expect(pairs).toHaveLength(3);
+    for (const [, original, improved] of pairs)
+      expect(
+        addsUnsupportedClaim(
+          original,
+          improved,
+          normalizeForEvidence(original),
+        ),
+      ).toBe(false);
   });
 
   it("tells the model to score every gap it reports", () => {

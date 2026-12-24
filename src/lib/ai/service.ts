@@ -38,6 +38,13 @@ export type RunAnalysisOptions = {
   modelId: string;
   signal?: AbortSignal;
   onStage?: (stage: AnalysisStageUpdate) => void;
+  /** Counts only, so rewrite text never reaches the logs. */
+  onRewrites?: (counts: RewriteCounts) => void;
+};
+
+export type RewriteCounts = {
+  rewritesOffered: number;
+  rewritesRemoved: number;
 };
 
 function sanitizeInputs(rawResume: string, rawJob: string) {
@@ -245,6 +252,11 @@ export async function runResumeAnalysis(
   options.onStage?.("calculating_score");
 
   const evaluated = evaluateAndScoreAnalysis(parsed.data, normalizedResume);
+  const offered = attemptResult.rawOutput.suggestions.length;
+  options.onRewrites?.({
+    rewritesOffered: offered,
+    rewritesRemoved: offered - evaluated.suggestions.length,
+  });
 
   return {
     jobTitle: parsed.data.jobTitle,

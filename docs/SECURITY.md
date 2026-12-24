@@ -23,7 +23,7 @@ The hourly, daily, input and output caps and cooldown TTL can be reduced using t
 
 Vercel's platform-specific forwarding header is interpreted only when the Vercel environment flag is present. Only a valid single IP is used. Other hosts and missing addresses share one conservative bucket. A keyed digest replaces raw network identifiers in Redis. Network sharing can throttle unrelated users, and anonymous identities can change. Rate limits do not replace host-level traffic and memory protection. [Vercel request headers](https://vercel.com/docs/headers/request-headers)
 
-Cooldown entries contain an expiry timestamp and a TTL, default cap 300 seconds. Keys incorporate operation, model, prompt, scoring and schema versions. Malformed or expired entries are invalidated. Redis also stores digest keys, quota timestamps and random lease owners. The app never caches completed analyses or letters. Structured application logs contain a random request ID, operation, status, duration and optional error code. Hosting and provider retention require separate review.
+Cooldown entries contain an expiry timestamp and a TTL, default cap 300 seconds. Keys incorporate operation, model, prompt, scoring and schema versions. Malformed or expired entries are invalidated. Redis also stores digest keys, quota timestamps and random lease owners. The app never caches completed analyses or letters. Structured application logs contain a random request ID, operation, status, duration, optional error code and, for analyses, how many rewrites were offered and removed. Hosting and provider retention require separate review.
 
 ## Findings
 

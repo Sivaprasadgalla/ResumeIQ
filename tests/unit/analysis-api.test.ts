@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { APICallError } from "ai";
 import { MockLanguageModelV4, convertArrayToReadableStream } from "ai/test";
 import { handleAnalysisPost } from "@/lib/ai/handler";
@@ -162,6 +162,60 @@ describe("POST /api/v1/analysis integration (mocked provider)", () => {
     expect(report.requirements[1].evidenceVerified).toBe(false);
     expect(report.metadata.model).toBe("gemini-2.5-flash");
     expect(report.metadata.tokenUsage?.totalTokens).toBe(200);
+  });
+
+  it("logs how many rewrites were offered and removed without their text", async () => {
+    const log = vi.spyOn(console, "info").mockImplementation(() => {});
+    const original = "Wrote unit tests with Jest.";
+    const response = await handleAnalysisPost(
+      makeJsonRequest({
+        resumeText: original,
+        jobDescription: "Engineer with Jest experience.",
+        consent: true,
+      }),
+      {
+        liveEnabled: true,
+        model: makeStreamModel(
+          JSON.stringify({
+            jobTitle: "Engineer",
+            summary: "Uses Jest.",
+            requirements: [
+              {
+                id: "1",
+                category: "skills",
+                name: "Jest",
+                priority: "required",
+                status: "matched",
+                evidence: original,
+                reason: "Stated.",
+              },
+            ],
+            strengths: [],
+            weaknesses: [],
+            suggestions: [
+              "Created unit tests with Jest.",
+              "Mentored a team writing unit tests with Jest.",
+            ].map((improved) => ({
+              section: "Experience",
+              original,
+              improved,
+              reason: "Clearer.",
+            })),
+          }),
+        ),
+        modelId: "gemini-3.1-flash-lite",
+      },
+    );
+    await response.text();
+    const line = String(log.mock.calls.at(-1)?.[0]);
+    log.mockRestore();
+    expect(JSON.parse(line)).toMatchObject({
+      operation: "analysis",
+      status: 200,
+      rewritesOffered: 2,
+      rewritesRemoved: 1,
+    });
+    expect(line).not.toContain("Jest");
   });
 
   it("handles malformed AI output and prompt injection attempts safely", async () => {
