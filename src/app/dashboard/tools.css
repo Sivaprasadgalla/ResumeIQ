@@ -43,6 +43,25 @@
   min-height: 21rem;
   line-height: 1.7;
 }
+.letter-check {
+  display: grid;
+  gap: 0.5rem;
+  border-top: 1px solid var(--line);
+  padding-top: 1rem;
+}
+.letter-check h3 {
+  font-size: 1rem;
+  font-weight: 600;
+}
+.letter-check li {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--line);
+}
+.letter-check .actions {
+  justify-content: flex-start;
+}
 .tool-fields {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
