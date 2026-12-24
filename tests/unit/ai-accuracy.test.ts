@@ -99,6 +99,7 @@ describe("rewrite checks", () => {
     "Collaborated with 12 designers on a shared component library.",
     "Collaborated with designers on a shared Kubernetes component library.",
     "Led designers on a shared component library.",
+    "Mentored designers on a shared component library.",
   ])("drops: %s", (improved) => expect(kept(line, improved)).toBe(false));
   it("keeps faithful rewrites and claims the line already makes", () => {
     expect(

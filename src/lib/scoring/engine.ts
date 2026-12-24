@@ -9,6 +9,7 @@ import type {
   RequirementPriority,
   RequirementStatus,
 } from "@/schemas/analysis";
+import { OUTCOME_TERMS, STRENGTH_TERMS } from "./claim-terms";
 
 export const CATEGORY_ORDER: readonly RequirementCategory[] = [
   "skills",
@@ -225,8 +226,10 @@ export function verifyRequirementEvidence(
 }
 
 // Results, scale and seniority that a wording change alone cannot establish.
-const CLAIM_TERMS =
-  /\b(?:improv|increas|reduc|decreas|boost|enhanc|accelerat|optimi[sz]|streamlin|maximi[sz]|minimi[sz]|driv|ensur|result|efficien|velocity|productivity|scalab|robust|seamless|high-performance|spearhead|led\b|lead|expert|integral)/g;
+const CLAIM_TERMS = new RegExp(
+  `\\b(?:${STRENGTH_TERMS}|${OUTCOME_TERMS}|lead)`,
+  "gu",
+);
 
 /**
  * Returns true when a rewrite adds a number, a named term or an outcome claim.

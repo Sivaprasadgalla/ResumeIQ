@@ -16,7 +16,9 @@ test("analysis redirects to results, powers skills/optimizer/workspace, and pass
   await expect(
     page.getByRole("heading", { name: "Senior Product Designer", level: 1 }),
   ).toBeVisible();
-  await expect(page.getByText("Real analysis", { exact: true })).toBeVisible();
+  await expect(
+    page.getByText("Evidence checked", { exact: true }),
+  ).toBeVisible();
   await expect(page.getByText("72%").first()).toBeVisible();
   await expect(page.getByText("N/A", { exact: true })).toBeVisible();
   await expect(page.locator(".recharts-pie-sector").first()).toBeAttached();

@@ -66,14 +66,23 @@ export function ResultsView() {
     <>
       <PageHeader
         title={analysisReport.jobTitle}
-        description={`Real analysis completed · ${formatAnalysisTimestamp(analysisReport.metadata.timestamp)}`}
+        description={`Analysis completed · ${formatAnalysisTimestamp(analysisReport.metadata.timestamp)}`}
       >
         <div className="actions">
           <Badge className="status-matched">
             <ShieldCheck size={12} aria-hidden="true" />
-            Real analysis
+            Evidence checked
           </Badge>
-          <Button type="button" onClick={clearAnalysis}>
+          <Button
+            type="button"
+            onClick={() => {
+              if (
+                !useWorkspaceStore.getState().draft.trim() ||
+                confirm("Clear these results and your cover letter?")
+              )
+                clearAnalysis();
+            }}
+          >
             <Trash2 size={15} aria-hidden="true" />
             Clear results
           </Button>
@@ -90,7 +99,7 @@ export function ResultsView() {
             label: "Match score",
             value: analysisReport.matchScore,
             suffix: "%",
-            hint: "Server-computed estimate",
+            hint: "Weighted compatibility",
             index: 1,
             icon: <Target size={19} aria-hidden="true" />,
           },

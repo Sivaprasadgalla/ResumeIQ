@@ -7,6 +7,9 @@ import { Button, PageHeader } from "@/components/ui/primitives";
 import { Reveal } from "@/components/ui/motion";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 import { deleteReports, savedReports, type SavedReport } from "./storage";
+function plural(count: number, noun: string) {
+  return `${count} ${noun}${count === 1 ? "" : "s"}`;
+}
 export function HistoryPanel({ compact = false }: { compact?: boolean }) {
   const [rows, setRows] = useState<SavedReport[]>([]),
     [message, setMessage] = useState("");
@@ -104,8 +107,8 @@ export function HistoryPanel({ compact = false }: { compact?: boolean }) {
               <strong>{row.title}</strong>
               <p className="sub">
                 {new Date(row.date).toLocaleDateString()} · {row.score}% match ·{" "}
-                {row.breakdown.skills.counts.matched} matched skills ·{" "}
-                {row.improvements} improvements
+                {plural(row.breakdown.skills.counts.matched, "matched skill")} ·{" "}
+                {plural(row.improvements, "improvement")}
               </p>
             </div>
             <div className="actions">
@@ -183,7 +186,7 @@ export function SavedView({ id }: { id: string }) {
               </div>
             ))}
             <p>
-              {row.improvements} suggested improvements.
+              {plural(row.improvements, "suggested improvement")}.
               {row.report
                 ? " This saved report may include evidence excerpts, but not the original resume file, extracted resume text, or full job description."
                 : " This older saved item contains summary details only."}

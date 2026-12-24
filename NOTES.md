@@ -1,5 +1,18 @@
 # Engineering notes
 
+## Hosted audit fixes · 24 December 2026
+
+An audit of the hosted app with an invented resume led to these changes.
+
+- "New analysis" in the sidebar, "Clear workspace" and "Clear results" ask before discarding work that exists only in the tab. A modified click on "New analysis" opens another tab and leaves the current one alone.
+- Analysis prompt 1.3.0 asks for every preferred item, and for every gap named in the weaknesses to be a scored requirement. The server cannot detect a requirement the model leaves out, so the score can still be too high.
+- The rewrite filter and the cover letter check share one word list in `src/lib/scoring/claim-terms.ts`. It now covers mentoring, supervision, "effectively", "data-driven" and "decision-making". The wider list can also drop some acceptable rewrites.
+- Cover letter files no longer carry the product name. Report files still do.
+- Rate and daily limit messages say how long to wait.
+- Sidebar icons keep their size, every workspace page has a title, and labels and plurals were corrected.
+
+Choosing a different PDF still clears the current letter without asking. Prompt 1.3.0 has not run against live Gemini, and the hosted hidden-instruction test is still outstanding.
+
 ## Model comparison script · 24 December 2026
 
 `pnpm compare:models` runs three synthetic resume and job pairs through the app's own analysis and letter code for gemini-3.1-flash-lite, gemini-3.5-flash-lite and gemini-3.8-flash. It reports valid output, expected findings, quotes missing from the resume, rewrites the app removes, flagged letter sentences, use of a hidden instruction's marker word, time and tokens. One resume contains an embedded instruction.

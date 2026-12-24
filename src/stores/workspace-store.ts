@@ -48,6 +48,16 @@ export type WorkspaceState = {
   resetWorkspace: () => void;
 };
 
+/** Work held only in this tab, which a reset would permanently discard. */
+export function hasUnsavedWork(state: WorkspaceState) {
+  return Boolean(
+    state.draft.trim() ||
+    state.file ||
+    state.parsedResume ||
+    state.jobDescription.trim(),
+  );
+}
+
 const initialState = {
   draft: "",
   edited: false,

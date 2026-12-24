@@ -1,20 +1,20 @@
 import type { ExportDocument } from "./documents";
 import { safeFilename } from "./documents";
-export async function exportPdf(doc: ExportDocument) {
-  const [{ default: pdf }, { default: fonts }] = await Promise.all([
-    import("pdfmake/build/pdfmake"),
-    import("pdfmake/build/vfs_fonts"),
-  ]);
-  pdf.addVirtualFileSystem(fonts);
+/** Employers may see a letter, so only reports carry the product name. */
+export function pdfDefinition(doc: ExportDocument) {
   const letter = doc.label === "Cover letter";
   const content = [
-    {
-      text: "ResumeIQ",
-      fontSize: 12,
-      bold: true,
-      color: "#345339",
-      margin: [0, 0, 0, 8],
-    },
+    ...(letter
+      ? []
+      : [
+          {
+            text: "ResumeIQ",
+            fontSize: 12,
+            bold: true,
+            color: "#345339",
+            margin: [0, 0, 0, 8],
+          },
+        ]),
     { text: doc.label, fontSize: 10, color: "#526456", margin: [0, 0, 0, 8] },
     { text: doc.title, fontSize: 22, bold: true, margin: [0, 0, 0, 18] },
     ...doc.sections.flatMap((s) => [
@@ -29,23 +29,37 @@ export async function exportPdf(doc: ExportDocument) {
       })),
     ]),
   ];
+  return {
+    pageSize: "A4" as const,
+    pageMargins: [48, 48, 48, 54],
+    defaultStyle: {
+      fontSize: letter ? 11 : 10,
+      lineHeight: 1.3,
+      color: "#202b24",
+    },
+    content,
+    footer: (page: number, total: number) => ({
+      text: (letter ? "" : "ResumeIQ   ·   ") + page + " / " + total,
+      alignment: "right",
+      fontSize: 9,
+      color: "#526456",
+      margin: [0, 12, 48, 0],
+    }),
+  };
+}
+export async function exportPdf(doc: ExportDocument) {
+  const [{ default: pdf }, { default: fonts }] = await Promise.all([
+    import("pdfmake/build/pdfmake"),
+    import("pdfmake/build/vfs_fonts"),
+  ]);
+  pdf.addVirtualFileSystem(fonts);
   await pdf
-    .createPdf({
-      pageSize: "A4",
-      pageMargins: [48, 48, 48, 54],
-      defaultStyle: {
-        fontSize: letter ? 11 : 10,
-        lineHeight: 1.3,
-        color: "#202b24",
-      },
-      content,
-      footer: (page: number, total: number) => ({
-        text: "ResumeIQ   ·   " + page + " / " + total,
-        alignment: "right",
-        fontSize: 9,
-        color: "#526456",
-        margin: [0, 12, 48, 0],
-      }),
-    })
-    .download(safeFilename(doc.label + "-" + doc.title, "pdf"));
+    .createPdf(pdfDefinition(doc))
+    .download(
+      safeFilename(
+        doc.label + "-" + doc.title,
+        "pdf",
+        doc.label === "Cover letter" ? "" : undefined,
+      ),
+    );
 }

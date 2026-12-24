@@ -28,7 +28,7 @@ export function AnalysisSummaryBanner({
         <div className="snapshot-content">
           <span className="report-label">
             <ShieldCheck size={13} aria-hidden="true" />
-            Real analysis · {classification.label}
+            {classification.label}
           </span>
           <h2>{report.jobTitle}</h2>
           {showSummary && <p className="real-summary">{report.summary}</p>}

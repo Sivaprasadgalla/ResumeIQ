@@ -48,6 +48,13 @@ export function enforceOrigin(request: Request) {
       "Use the ResumeIQ workspace to submit this request.",
     );
 }
+/** Rounds up so nobody retries too early. */
+export function retryMessage(seconds: number) {
+  const minutes = Math.ceil(seconds / 60);
+  if (minutes <= 1) return "Try again in about a minute.";
+  if (minutes <= 90) return `Try again in about ${minutes} minutes.`;
+  return `Try again in about ${Math.ceil(minutes / 60)} hours.`;
+}
 function unavailable() {
   return new GuardError(
     503,
@@ -177,7 +184,7 @@ export async function reserve(
         throw new GuardError(
           429,
           "rate_limited",
-          "Request limit reached. Wait before trying again.",
+          "Request limit reached. " + retryMessage(wait),
           wait,
         );
       for (const [period, limit] of [
@@ -201,11 +208,15 @@ export async function reserve(
             result.reset,
             intSetting("COOLDOWN_TTL_SECONDS", 300, 3600),
           );
+          const seconds = Math.max(
+            1,
+            Math.ceil((result.reset - Date.now()) / 1000),
+          );
           throw new GuardError(
             429,
             "rate_limited",
-            "Request limit reached. Wait before trying again.",
-            Math.max(1, Math.ceil((result.reset - Date.now()) / 1000)),
+            "Request limit reached. " + retryMessage(seconds),
+            seconds,
           );
         }
       }
@@ -228,7 +239,7 @@ export async function reserve(
         429,
         result[0] === 2 ? "quota_exceeded" : "rate_limited",
         result[0] === 2
-          ? "Daily request budget reached. Try again after the budget resets."
+          ? "Daily request budget reached. " + retryMessage(result[1] / 1000)
           : "Another request is processing. Wait before retrying.",
         Math.ceil(result[1] / 1000),
       );

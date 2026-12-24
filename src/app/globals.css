@@ -243,6 +243,9 @@ textarea:focus-visible,
   font-weight: 500;
   font-size: 15px;
 }
+.nav-link svg {
+  flex-shrink: 0;
+}
 .nav-link:hover,
 .icon-btn:hover,
 .appearance:hover,

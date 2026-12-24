@@ -15,7 +15,7 @@ import { Distribution } from "@/components/charts/distribution";
 import { Reveal } from "@/components/ui/motion";
 import { Button, EmptyState } from "@/components/ui/primitives";
 import { revealDelay } from "@/lib/motion";
-import { useWorkspaceStore } from "@/stores/workspace-store";
+import { hasUnsavedWork, useWorkspaceStore } from "@/stores/workspace-store";
 import { AnalysisStatGrid, AnalysisSummaryBanner } from "./analysis-banner";
 import { CompatibilityBreakdownCard } from "./breakdown-card";
 import { deriveAnalysisCounts, getDistributionChartData } from "./selectors";
@@ -109,7 +109,16 @@ export function MyWorkspaceView() {
           <Link className="btn" href="/dashboard/optimizer">
             Resume optimizer
           </Link>
-          <Button type="button" onClick={resetWorkspace}>
+          <Button
+            type="button"
+            onClick={() => {
+              if (
+                !hasUnsavedWork(useWorkspaceStore.getState()) ||
+                confirm("Clear the current resume, analysis and letter?")
+              )
+                resetWorkspace();
+            }}
+          >
             <Trash2 size={15} aria-hidden="true" />
             Clear workspace
           </Button>

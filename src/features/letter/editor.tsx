@@ -8,7 +8,7 @@ import { useWorkspaceStore } from "@/stores/workspace-store";
 import { lengths, tones, letterResponse } from "@/schemas/letter";
 import { analysisErrorPayloadSchema } from "@/schemas/analysis";
 import { CopyActionButton } from "@/features/analysis/copy-button";
-import { downloadText } from "@/features/exports/documents";
+import { downloadLetterText } from "@/features/exports/documents";
 import { ExportButton } from "@/features/exports/export-button";
 import { LetterCheck } from "./letter-check";
 export function LetterEditor() {
@@ -233,7 +233,7 @@ export function LetterEditor() {
           {draft && (
             <div className="actions">
               <CopyActionButton text={draft} label="Copy letter" />
-              <Button onClick={() => downloadText(draft, title + "-letter")}>
+              <Button onClick={() => downloadLetterText(draft, title)}>
                 Download TXT
               </Button>
               <ExportButton

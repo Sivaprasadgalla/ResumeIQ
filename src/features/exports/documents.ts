@@ -1,18 +1,23 @@
 import type { AnalysisReport } from "@/schemas/analysis";
-export function safeFilename(title: string, ext: "txt" | "pdf") {
+export function safeFilename(
+  title: string,
+  ext: "txt" | "pdf",
+  prefix = "ResumeIQ-",
+) {
   const stem = title
     .normalize("NFKC")
     .replace(/[^\p{L}\p{N}_-]+/gu, "-")
     .replace(/^-+|-+$/g, "")
     .slice(0, 80);
-  return "ResumeIQ-" + (stem || "document") + "." + ext;
+  return prefix + (stem || "document") + "." + ext;
 }
-export function downloadText(value: string, title: string) {
+/** Employers may see a letter, so its file carries no product name. */
+export function downloadLetterText(value: string, title: string) {
   const url = URL.createObjectURL(
     new Blob([value], { type: "text/plain;charset=utf-8" }),
   );
   const link = document.createElement("a");
-  link.download = safeFilename(title, "txt");
+  link.download = safeFilename("Cover-letter-" + title, "txt", "");
   link.href = url;
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
