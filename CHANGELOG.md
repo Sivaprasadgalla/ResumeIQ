@@ -14,6 +14,7 @@
 - Fixed phone masking for +91 and other international formats.
 - Fixed per-model quota windows that never expired under daily traffic, and stopped refused models from using shared and per-user limits.
 - Removed rewrites that add unsupported numbers, names or outcomes, and tightened evidence matching.
+- Added a local cover letter check that lists sentences with wording the resume does not contain.
 - Cover letters now have paragraphs and follow stricter accuracy instructions.
 - Long model fields no longer discard a whole report. Unroutable Gemini 2.5 identifiers are rejected by configuration checks.
 - Sitemap falls back to the Vercel production host. Fixed a race in the cancellation browser test.

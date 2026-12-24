@@ -10,6 +10,7 @@ import { analysisErrorPayloadSchema } from "@/schemas/analysis";
 import { CopyActionButton } from "@/features/analysis/copy-button";
 import { downloadText } from "@/features/exports/documents";
 import { ExportButton } from "@/features/exports/export-button";
+import { LetterCheck } from "./letter-check";
 export function LetterEditor() {
   const report = useWorkspaceStore((s) => s.analysisReport),
     resume = useWorkspaceStore((s) => s.parsedResume),
@@ -21,6 +22,16 @@ export function LetterEditor() {
   const [busy, setBusy] = useState(false),
     [notice, setNotice] = useState("");
   const active = useRef<AbortController | null>(null);
+  const editor = useRef<HTMLTextAreaElement>(null);
+  function showSentence(start: number, end: number) {
+    const field = editor.current;
+    if (!field) return;
+    // Focusing after moving the caret scrolls the sentence into view.
+    field.blur();
+    field.setSelectionRange(start, start);
+    field.focus();
+    field.setSelectionRange(start, end);
+  }
   useEffect(
     () => () => {
       active.current?.abort();
@@ -194,6 +205,7 @@ export function LetterEditor() {
           </p>
           <Textarea
             id="letter-draft"
+            ref={editor}
             value={draft}
             disabled={busy}
             placeholder="Your letter will appear here. You can also start writing."
@@ -208,6 +220,16 @@ export function LetterEditor() {
             {draft.trim() ? draft.trim().split(/\s+/u).length : 0} words ·{" "}
             {draft.length} characters
           </p>
+          {draft.trim() && !busy && resume && (
+            <LetterCheck
+              draft={draft}
+              resume={resume.text}
+              job={job}
+              title={title}
+              company={company}
+              onShow={showSentence}
+            />
+          )}
           {draft && (
             <div className="actions">
               <CopyActionButton text={draft} label="Copy letter" />

@@ -1,5 +1,11 @@
 # Engineering notes
 
+## Cover letter check · 24 December 2026
+
+Prompt 1.2.0 was deployed. A hosted run with the synthetic resume listed all stated responsibilities, but the letter still overstated experience despite two rounds of prompt changes. The editor now lists sentences whose numbers, names or claim wording are absent from the resume. The user can jump to each sentence, edit it, or keep it.
+
+The check runs in the browser, sends nothing and uses no AI quota. It compares words with a fixed list, so it can miss a claim or flag a true one, and it never blocks copying or export. It needs the resume in tab memory, so it is unavailable after a refresh.
+
 ## Follow-up after deployment · 24 December 2026
 
 The fixes below were merged and deployed. A second hosted run with the same synthetic resume confirmed phone masking, separate skills, letter paragraphs and sign-off, and the sitemap. It also showed that the model still skipped stated responsibilities and added one unsupported benefit to the letter. Prompt 1.2.0 and letter prompt 1.2 address both and have not yet run against live Gemini.
