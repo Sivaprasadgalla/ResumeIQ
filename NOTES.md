@@ -1,5 +1,11 @@
 # Engineering notes
 
+## Follow-up after deployment · 24 December 2026
+
+The fixes below were merged and deployed. A second hosted run with the same synthetic resume confirmed phone masking, separate skills, letter paragraphs and sign-off, and the sitemap. It also showed that the model still skipped stated responsibilities and added one unsupported benefit to the letter. Prompt 1.2.0 and letter prompt 1.2 address both and have not yet run against live Gemini.
+
+One CI run lost a file chosen before the upload page hydrated. Delaying the scripts reproduced it. Upload tests now open the page through `tests/fixtures/upload.ts`, which waits for the file button to respond.
+
 ## Production review fixes · 24 December 2026
 
 A review of the hosted app led to these changes. See the release checklist for the hosted smoke test.

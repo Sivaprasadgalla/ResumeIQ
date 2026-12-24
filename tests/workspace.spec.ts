@@ -2,6 +2,7 @@ import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { readFileSync } from "node:fs";
 import { mkdir } from "node:fs/promises";
+import { openUpload } from "./fixtures/upload";
 const viewports = [
   [1920, 1080],
   [1440, 900],
@@ -138,7 +139,7 @@ test("palettes and appearance persist and follow the system", async ({
 test("form validates, replaces, removes, and checks a dropped PDF locally", async ({
   page,
 }) => {
-  await page.goto("/dashboard/analyze");
+  await openUpload(page);
   const input = page.getByLabel("Resume PDF", { exact: true });
   const analyze = page.getByRole("button", { name: "Analyse resume" });
   await analyze.click();

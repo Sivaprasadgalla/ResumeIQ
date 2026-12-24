@@ -1,5 +1,6 @@
 import { runMockedAnalysis } from "./fixtures/analysis";
 import { expect, test } from "@playwright/test";
+import { openUpload } from "./fixtures/upload";
 
 declare global {
   interface Window {
@@ -93,7 +94,7 @@ test("sidebar and drawer use their specified durations and restore focus", async
 test("file changes crossfade and keep the native picker available", async ({
   page,
 }) => {
-  await page.goto("/dashboard/analyze");
+  await openUpload(page);
   const input = page.locator("input[type=file]");
   await input.setInputFiles({
     name: "sample.pdf",

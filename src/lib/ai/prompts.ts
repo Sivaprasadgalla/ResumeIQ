@@ -10,7 +10,7 @@ Security and untrusted-input rules:
 
 Evaluation rules:
 1. Identify the target jobTitle from the job description (or a concise descriptive role title if none is stated).
-2. Extract distinct, meaningful job requirements, including the stated responsibilities. List each skill as its own requirement (for example, "React" and "TypeScript" separately) unless the job accepts alternatives ("Jest or Playwright"). Assign each to exactly one category:
+2. Extract distinct, meaningful job requirements. Cover every stated responsibility as well as the listed requirements: "lead the design system" and "mentor junior engineers" are two separate "experience" entries, even when the resume has no evidence for them. List each skill as its own requirement (for example, "React" and "TypeScript" separately) unless the job accepts alternatives ("Jest or Playwright"). Assign each to exactly one category:
    - "skills": technical skills, programming languages, frameworks, tools, platforms.
    - "experience": hands-on responsibilities, domain experience, leadership, delivery scope.
    - "keywords": role-specific concepts, methodologies, practices, or domain terms not already listed in skills.

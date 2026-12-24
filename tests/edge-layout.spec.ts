@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { mkdir } from "node:fs/promises";
 import { runMockedAnalysis, mockReport } from "./fixtures/analysis";
+import { openUpload } from "./fixtures/upload";
 
 test("long report labels and upload feedback stay within the viewport", async ({
   page,
@@ -9,7 +10,7 @@ test("long report labels and upload feedback stay within the viewport", async ({
   const dir = "docs/screenshots/release/states";
   await mkdir(dir, { recursive: true });
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/dashboard/analyze");
+  await openUpload(page);
   let resume!: () => void;
   const pending = new Promise<void>((resolve) => {
     resume = resolve;
