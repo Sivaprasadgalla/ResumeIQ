@@ -1,5 +1,13 @@
 # Engineering notes
 
+## Model comparison script · 24 December 2026
+
+`pnpm compare:models` runs three synthetic resume and job pairs through the app's own analysis and letter code for gemini-3.1-flash-lite, gemini-3.5-flash-lite and gemini-3.8-flash. It reports valid output, expected findings, quotes missing from the resume, rewrites the app removes, flagged letter sentences, use of a hidden instruction's marker word, time and tokens. One resume contains an embedded instruction.
+
+It makes no requests without `--live`, which also needs both live AI gates and the model allowlist. It keeps each model within 80% of its minute quota and refuses a plan above 80% of its daily quota. It does not use Redis, so the app's own counters do not include these calls and the daily check does not know about earlier use. A failed call is recorded, not retried.
+
+The script was checked with mock models and intercepted responses only. It has not run against live Gemini, so there are no comparison results yet. The claim checks use the same fixed word lists as the app, so letters still need a human read. On a network that replaces TLS certificates, setting `NODE_OPTIONS=--use-system-ca` makes Node trust the system store.
+
 ## Cover letter check · 24 December 2026
 
 Prompt 1.2.0 was deployed. A hosted run with the synthetic resume listed all stated responsibilities, but the letter still overstated experience despite two rounds of prompt changes. The editor now lists sentences whose numbers, names or claim wording are absent from the resume. The user can jump to each sentence, edit it, or keep it.
