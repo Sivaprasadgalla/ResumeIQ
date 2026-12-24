@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Added `pnpm compare:models` to compare Gemini models on synthetic resumes.
 - Removed the sample dashboard, preset roles and sample PDF export. Old sample URLs now open the user's actual workspace.
 
 - Added cover letter generation, editing, copy and local TXT/PDF download.

@@ -41,6 +41,8 @@ pnpm exec playwright install chromium firefox webkit
 pnpm test
 ```
 
+To compare Gemini models on synthetic resumes, run `pnpm compare:models` for the request plan, then `pnpm compare:models --live` to make the calls with the key and free-tier settings in your ignored environment file. A default run uses 6 requests per model and takes at least a minute. Results are saved in the ignored `model-comparison` folder.
+
 The Redis integration command requires redis-server and redis-cli on PATH on Linux, or the Windows Redis installation in Program Files. Browser tests use a separate loopback fixture and require no external credentials. All AI fixtures are synthetic.
 
 ## Documentation
