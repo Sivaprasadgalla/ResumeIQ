@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { analysisRequestSchema } from "./analysis";
 
-export const LETTER_PROMPT_VERSION = "1.1";
+export const LETTER_PROMPT_VERSION = "1.2";
 export const tones = [
   "Professional",
   "Confident",
