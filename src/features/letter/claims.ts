@@ -1,4 +1,8 @@
-import { OUTCOME_TERMS, STRENGTH_TERMS } from "@/lib/scoring/claim-terms";
+import {
+  mentionsName,
+  OUTCOME_TERMS,
+  STRENGTH_TERMS,
+} from "@/lib/scoring/claim-terms";
 import { normalizeForEvidence } from "@/lib/scoring/engine";
 
 export type LetterClaim = {
@@ -103,7 +107,7 @@ export function findUnsupportedClaims(
       /(?<=[\p{L}\p{N},)] )\p{Lu}[\p{L}\p{N}+#.]*/gu,
     )) {
       const term = normalizeForEvidence(name).replace(/[./-]+$/, "");
-      if (term.length > 1 && !allowed.includes(term.replace(/s$/, "")))
+      if (term.length > 1 && !mentionsName(allowed, term))
         terms.push(name.replace(/\.$/, ""));
     }
     if (terms.length)

@@ -15,7 +15,7 @@ import { configuredLimit, isLiveAiEnabled } from "./config";
 import { AnalysisError, mapAiError } from "./errors";
 import { getGoogleAnalysisModelCandidates } from "./provider";
 import { maxModelAttempts, type ResolvedModel } from "./models";
-import { runResumeAnalysis } from "./service";
+import { runResumeAnalysis, type RewriteCounts } from "./service";
 
 const JSON_HEADERS = {
   "Cache-Control": "no-store",
@@ -209,6 +209,7 @@ export async function handleAnalysisPost(
           emit({ type: "progress", stage: "validating" });
           let report: Awaited<ReturnType<typeof runResumeAnalysis>> | undefined;
           let lastError: AnalysisError | undefined;
+          let rewrites: RewriteCounts | undefined;
           let clientAdmissionApplied = false;
           const attempts = candidates.slice(0, maxModelAttempts());
           for (const candidate of attempts) {
@@ -232,6 +233,7 @@ export async function handleAnalysisPost(
                 modelId: candidate.id,
                 signal: request.signal,
                 onStage: (stage) => emit({ type: "progress", stage }),
+                onRewrites: (counts) => (rewrites = counts),
               });
               break;
             } catch (error) {
@@ -259,7 +261,7 @@ export async function handleAnalysisPost(
           }
 
           emit({ type: "complete", report });
-          logOperation("analysis", started, 200);
+          logOperation("analysis", started, 200, undefined, rewrites);
         } catch (err) {
           const mapped = mapAiError(err, request.signal);
           emit({ type: "error", error: mapped.toPayload() });

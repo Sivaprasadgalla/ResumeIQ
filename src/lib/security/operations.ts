@@ -309,6 +309,7 @@ export function logOperation(
   start: number,
   status: number,
   code?: string,
+  counts?: Record<string, number>,
 ) {
   console.info(
     JSON.stringify({
@@ -317,6 +318,7 @@ export function logOperation(
       status,
       durationMs: Date.now() - start,
       code,
+      ...counts,
     }),
   );
 }

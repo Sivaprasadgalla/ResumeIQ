@@ -3,6 +3,14 @@
  * Keep them here so one check cannot miss a claim the other one catches.
  */
 
+/** Whether normalized source text contains a name, allowing close variants. */
+export function mentionsName(source: string, name: string) {
+  // Match "rest" as a word, because "interest" and "restaurant" contain it.
+  if (name === "restful")
+    return /(?<![\p{L}\p{N}])rest(?:ful)?(?![\p{L}\p{N}])/u.test(source);
+  return source.includes(name.replace(/s$/, ""));
+}
+
 /** Seniority and self-assessment. */
 export const STRENGTH_TERMS =
   "extensive|expert|deep|proven|speciali[sz]|instrumental|integral|led\\b|spearhead|mentor|coach|supervis|overs(?:ee|aw)|guidance|effective";

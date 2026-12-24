@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Asked for 3 to 5 wording-only rewrites, accepted "RESTful" for "REST", and logged rewrite counts without text.
 - Added a confirmation before "New analysis", "Clear workspace" or "Clear results" discards unsaved work.
 - Shared one claim word list between the rewrite filter and the cover letter check, and widened it.
 - Asked the model to score every preferred item and every gap it reports.

@@ -1,5 +1,15 @@
 # Engineering notes
 
+## Missing rewrite suggestions · 24 December 2026
+
+A hosted analysis with prompt 1.3.0 got all 10 expected findings right and ignored a hidden instruction, but returned no rewrites. On 40 handwritten rewrites, the 1.3.0 filter kept the same 26 of 28 faithful ones as before and removed 12 of 12 overstated ones, up from 9. The filter change is therefore an unlikely cause, but the app did not record what the model offered.
+
+- Analysis prompt 1.4.0 asks for 3 to 5 wording-only rewrites when lines could be clearer, with safe examples. The accuracy rules are unchanged.
+- "RESTful" is accepted when the resume says "REST".
+- The analysis log line includes `rewritesOffered` and `rewritesRemoved`. It never includes text.
+
+Prompt 1.4.0 has not run against live Gemini. If rewrites are still missing, zero offered points to the prompt and a high removed count points to the filter.
+
 ## Hosted audit fixes · 24 December 2026
 
 An audit of the hosted app with an invented resume led to these changes.

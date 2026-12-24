@@ -9,7 +9,7 @@ import type {
   RequirementPriority,
   RequirementStatus,
 } from "@/schemas/analysis";
-import { OUTCOME_TERMS, STRENGTH_TERMS } from "./claim-terms";
+import { mentionsName, OUTCOME_TERMS, STRENGTH_TERMS } from "./claim-terms";
 
 export const CATEGORY_ORDER: readonly RequirementCategory[] = [
   "skills",
@@ -255,9 +255,7 @@ export function addsUnsupportedClaim(
   const names = improved.match(/(?<=[\p{L}\p{N},)] )\p{Lu}[\p{L}\p{N}+#.]*/gu);
   return (names ?? []).some((name) => {
     const term = normalizeForEvidence(name).replace(/[./-]+$/, "");
-    return (
-      term.length > 1 && !normalizedSource.includes(term.replace(/s$/, ""))
-    );
+    return term.length > 1 && !mentionsName(normalizedSource, term);
   });
 }
 
