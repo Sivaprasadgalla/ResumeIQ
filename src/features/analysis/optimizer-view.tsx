@@ -71,7 +71,7 @@ export function OptimizerView() {
     <>
       <PageHeader
         title="Resume optimizer"
-        description={`${analysisReport.jobTitle} · Truthful improvements only; original PDF is unchanged`}
+        description={`${analysisReport.jobTitle} · Check each rewrite is accurate before using it; original PDF is unchanged`}
       >
         <div className="actions">
           <Link className="btn" href="/dashboard/results">

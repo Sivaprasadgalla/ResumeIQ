@@ -1,5 +1,6 @@
 import {
   enforceOrigin,
+  GuardError,
   reserve,
   retryHeaders,
   logOperation,
@@ -236,6 +237,9 @@ export async function handleAnalysisPost(
             } catch (error) {
               const mapped = mapAiError(error, request.signal);
               lastError = mapped;
+              // The caller's limits were already charged when only the model refused.
+              if (mapped instanceof GuardError && mapped.scope === "model")
+                clientAdmissionApplied = true;
               if (!canTryAnotherModel(mapped) || candidate === attempts.at(-1))
                 throw mapped;
             } finally {

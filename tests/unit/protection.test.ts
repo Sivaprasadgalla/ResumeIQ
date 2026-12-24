@@ -1,5 +1,14 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { clientKey, enforceOrigin, reserve } from "@/lib/security/operations";
+import {
+  clientKey,
+  enforceOrigin,
+  MODEL_RESERVE,
+  REFUND,
+  RELEASE,
+  reserve,
+  RESERVE,
+} from "@/lib/security/operations";
+import { handleAnalysisPost } from "@/lib/ai/handler";
 import { readCooldown, writeCooldown } from "@/lib/security/cooldown";
 import { Redis } from "@upstash/redis";
 const req = new Request("https://resumeiq.example/api/v1/analysis");
@@ -68,5 +77,67 @@ describe("production request protection", () => {
     const set = vi.spyOn(redis, "set").mockResolvedValue("OK");
     await writeCooldown(redis, "a", now + 60000, 5);
     expect(set).toHaveBeenCalledWith("a", { until: now + 60000 }, { ex: 5 });
+  });
+  it("charges the caller once when the first model is full", async () => {
+    for (const [name, value] of Object.entries({
+      UPSTASH_REDIS_REST_TOKEN: "fixture",
+      UPSTASH_REDIS_REST_URL: "https://redis.example",
+      RATE_LIMIT_SECRET: "x".repeat(32),
+      DAILY_AI_REQUEST_LIMIT: "3",
+      GOOGLE_GENERATIVE_AI_API_KEY: "fixture",
+      GEMINI_MODEL: "gemini-3.1-flash-lite",
+      GEMINI_FREE_TIER_ALLOWLIST: "gemini-3.1-flash-lite,gemini-3.5-flash-lite",
+    }))
+      vi.stubEnv(name, value);
+    const calls: string[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
+        const target = url instanceof Request ? url.url : String(url);
+        if (!target.startsWith("https://redis.example")) {
+          calls.push("provider");
+          return Response.json({ error: { message: "down" } }, { status: 503 });
+        }
+        const [command, script] = JSON.parse(String(init?.body)) as string[];
+        if (command.toLowerCase() === "get")
+          return Response.json({ result: null });
+        const known: Record<string, [string, unknown]> = {
+          [RESERVE]: ["reserve", [0, 0]],
+          [MODEL_RESERVE]: [
+            "model",
+            calls.includes("model") ? [0, 0] : [2, 60],
+          ],
+          [REFUND]: ["refund", 1],
+          [RELEASE]: ["release", 1],
+        };
+        const [label, result] = known[script] ?? ["client-limit", [1, 200]];
+        calls.push(label);
+        return Response.json({ result });
+      }),
+    );
+    const response = await handleAnalysisPost(
+      new Request(req, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          resumeText: "TypeScript engineer",
+          jobDescription: "TypeScript engineer",
+          consent: true,
+        }),
+      }),
+      { liveEnabled: true },
+    );
+    await response.text();
+    expect(calls).toEqual([
+      "client-limit",
+      "client-limit",
+      "reserve",
+      "model",
+      "refund",
+      "reserve",
+      "model",
+      "provider",
+      "release",
+    ]);
   });
 });

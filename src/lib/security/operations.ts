@@ -91,7 +91,12 @@ redis.call('pexpire',KEYS[2],lease)
 redis.call('psetex',KEYS[3],lease,ARGV[5])
 return {0,0}`;
 export const RELEASE = `redis.call('zrem',KEYS[1],ARGV[1]); if redis.call('get',KEYS[2])==ARGV[1] then return redis.call('del',KEYS[2]) end return 0`;
+// A model refusal happens before provider work, so return the shared budget entry too.
+export const REFUND = `redis.call('zrem',KEYS[3],ARGV[1]); ${RELEASE}`;
+// Fixed windows: set each expiry once so steady traffic cannot keep extending it.
 export const MODEL_RESERVE = `
+local function wait(key) return math.max(1,redis.call('ttl',key)) end
+local function window(key,seconds) if redis.call('ttl',key)<0 then redis.call('expire',key,seconds) end end
 local day=tonumber(redis.call('get',KEYS[1]) or '0')
 local minute=tonumber(redis.call('get',KEYS[2]) or '0')
 local tokens=tonumber(redis.call('get',KEYS[3]) or '0')
@@ -99,12 +104,12 @@ local daily=tonumber(ARGV[1])
 local rpm=tonumber(ARGV[2])
 local tpm=tonumber(ARGV[3])
 local estimate=tonumber(ARGV[4])
-if day>=daily then return {2,86400} end
-if minute>=rpm then return {1,60} end
-if tokens+estimate>tpm then return {3,60} end
-redis.call('incr',KEYS[1]); redis.call('expire',KEYS[1],86400)
-redis.call('incr',KEYS[2]); redis.call('expire',KEYS[2],60)
-redis.call('incrby',KEYS[3],estimate); redis.call('expire',KEYS[3],60)
+if day>=daily then return {2,wait(KEYS[1])} end
+if minute>=rpm then return {1,wait(KEYS[2])} end
+if tokens+estimate>tpm then return {3,wait(KEYS[3])} end
+redis.call('incr',KEYS[1]); window(KEYS[1],86400)
+redis.call('incr',KEYS[2]); window(KEYS[2],60)
+redis.call('incrby',KEYS[3],estimate); window(KEYS[3],60)
 return {0,0}`;
 export function retryHeaders(error: unknown) {
   return error instanceof GuardError && error.retryAfter > 0
@@ -260,7 +265,11 @@ export async function reserve(
           ),
         );
       if (modelResult[0]) {
-        await redis.eval(RELEASE, [inFlight, lock], [owner]);
+        await redis.eval(
+          REFUND,
+          [inFlight, lock, prefix + group + ":daily"],
+          [owner],
+        );
         throw new GuardError(
           429,
           modelResult[0] === 2 ? "quota_exceeded" : "rate_limited",

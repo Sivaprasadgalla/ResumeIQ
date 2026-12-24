@@ -35,6 +35,19 @@ export function supportsMinimalThinking(modelId: string): boolean {
   return MINIMAL_THINKING_FLASH_MODELS.has(modelId);
 }
 
+/** Thinking shares the output token budget, so request the lowest level available. */
+export function thinkingOptions(modelId: string) {
+  return {
+    google: {
+      thinkingConfig: {
+        thinkingLevel: supportsMinimalThinking(modelId)
+          ? ("minimal" as const)
+          : ("low" as const),
+      },
+    },
+  };
+}
+
 function assertServerOnly() {
   if (typeof window !== "undefined") {
     throw new Error("AI configuration cannot run in a browser bundle.");

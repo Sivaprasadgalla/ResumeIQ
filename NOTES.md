@@ -1,5 +1,19 @@
 # Engineering notes
 
+## Production review fixes · 24 December 2026
+
+A review of the hosted app led to these changes. See the release checklist for the hosted smoke test.
+
+- Phone masking handles +91 98765 43210 and other international groupings, and keeps lists of years.
+- Per-model Redis windows set their expiry once. A model refusal returns the shared budget entry, and fallback does not charge the caller again.
+- Evidence matches whole words. A matched specific skill whose quote does not name it becomes partial. Broad skills such as "Version control" stay with the model's judgement.
+- Rewrites that add numbers, capitalised terms or listed outcome claims are dropped. This can also drop some acceptable rewrites.
+- Prompt and scoring versions are 1.1.0 and the letter prompt is 1.1. Local fingerprints include these versions, so earlier inputs are analysed again.
+- Letters use a structured greeting, paragraphs and sign-off, assembled by the server. The HTTP response is unchanged.
+- Every model call sets the lowest available thinking level because thinking uses the output budget. The analysis prompt asks for at most 20 requirements to stay within 4,096 tokens.
+
+Remaining: the new prompts have not been run against live Gemini, the unpaid tier's data terms make real resumes unsuitable, and there is no external error alerting. The health route remains a liveness check only.
+
 ## Deployment readiness review - 10 December 2026
 
 Local lint, formatting, strict TypeScript, 30 unit tests, the isolated Redis integration and optimized production build passed. The build warns that metadataBase falls back to localhost because SITE_URL is unset locally. `pnpm check:production` fails until SITE_URL is set to the deployed HTTPS origin. Playwright did not finish cleanly after the automatic history changes; rerun the browser suite before release. No hosted Vercel/Upstash smoke test or hosted CI run is recorded. Review repository history for the previously found credential-like example and rotate it at its issuer if it was real. See docs/RELEASE-CHECKLIST.md; public launch remains gated.

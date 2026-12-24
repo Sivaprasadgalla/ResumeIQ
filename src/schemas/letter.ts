@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { analysisRequestSchema } from "./analysis";
 
-export const LETTER_PROMPT_VERSION = "1.0";
+export const LETTER_PROMPT_VERSION = "1.1";
 export const tones = [
   "Professional",
   "Confident",
@@ -21,6 +21,12 @@ export const letterRequest = analysisRequestSchema
   })
   .strict();
 export type LetterRequest = z.infer<typeof letterRequest>;
+export const letterModelOutput = z.object({
+  greeting: z.string(),
+  paragraphs: z.array(z.string()),
+  signOff: z.string(),
+  applicantName: z.string().nullable(),
+});
 export const letterResponse = z.strictObject({
   letter: z.string().trim().min(1).max(9000),
 });

@@ -85,9 +85,91 @@ export function evidenceOccursInSource(
   normalizedSource: string,
 ): boolean {
   if (!quote) return false;
-  const candidate = normalizeForEvidence(quote);
+  const candidate = normalizeForEvidence(quote).replace(/[./-]+$/, "");
   if (candidate.length < 2 || !/[\p{L}\p{N}]/u.test(candidate)) return false;
-  return normalizedSource.includes(candidate);
+  return includesWhole(normalizedSource, candidate);
+}
+
+// Scripts written without spaces have no word boundary to check.
+const UNSPACED = /[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}\p{sc=Thai}]/u;
+const WORD = /[\p{L}\p{N}]/u;
+
+/** Substring match on whole words, so "java" is not found in "javascript". */
+function includesWhole(source: string, candidate: string): boolean {
+  const joins = (inner: string, outer: string, extra = "") =>
+    outer !== "" &&
+    WORD.test(inner) &&
+    !UNSPACED.test(inner) &&
+    ((WORD.test(outer) && !UNSPACED.test(outer)) || extra.includes(outer));
+  for (
+    let at = source.indexOf(candidate);
+    at !== -1;
+    at = source.indexOf(candidate, at + 1)
+  ) {
+    const end = at + candidate.length;
+    if (
+      !joins(candidate[0], source.charAt(at - 1)) &&
+      !joins(candidate[candidate.length - 1], source.charAt(end), "+#")
+    )
+      return true;
+  }
+  return false;
+}
+
+const ALIASES: Record<string, string> = {
+  js: "javascript",
+  ts: "typescript",
+  k8s: "kubernetes",
+  golang: "go",
+};
+const FILLER = new Set(
+  "a an and or of in the to for with using strong experience knowledge skills proficiency development programming".split(
+    " ",
+  ),
+);
+// One-word names that other wording can legitimately demonstrate.
+const GENERIC_SKILLS = new Set(
+  "testing databases database cloud devops backend frontend scripting debugging containers analytics design automation security networking".split(
+    " ",
+  ),
+);
+
+function skillTokens(value: string): string[] {
+  return normalizeForEvidence(value)
+    .split(/[\s/]+/)
+    .map((token) => token.replace(/^[.-]+|[.-]+$/g, ""))
+    .map((token) => ALIASES[token] ?? token.replace(/\.?js$/, ""))
+    .filter((token) => token && !FILLER.has(token));
+}
+
+/**
+ * Checks that a quote mentions a specific named skill. Broad skills such as
+ * "Version control" are left to the model because "Git" can demonstrate them.
+ */
+function quoteNamesSkill(name: string, quote: string): boolean {
+  const wanted = skillTokens(name);
+  const specific =
+    (wanted.length === 1 && !GENERIC_SKILLS.has(wanted[0])) ||
+    /\S[A-Z0-9+#]|\s[A-Z]/.test(name.trim());
+  if (!wanted.length || !specific) return true;
+  const found = skillTokens(quote);
+  const initials = (tokens: string[]) => tokens.map((t) => t[0]).join("");
+  const isAcronym = (token: string, tokens: string[]) =>
+    /^[a-z]{2,5}$/.test(token) && initials(tokens).includes(token);
+  return (
+    wanted.some(
+      (a) =>
+        isAcronym(a, found) ||
+        found.some(
+          (b) =>
+            a === b ||
+            a + "s" === b ||
+            b + "s" === a ||
+            (Math.min(a.length, b.length) >= 5 &&
+              (a.startsWith(b) || b.startsWith(a))),
+        ),
+    ) || found.some((b) => isAcronym(b, wanted))
+  );
 }
 
 /**
@@ -121,17 +203,64 @@ export function verifyRequirementEvidence(
       };
     }
 
-    return {
-      ...req,
-      evidence: req.evidence?.trim() || null,
-      evidenceVerified: true,
-    };
+    const evidence = req.evidence?.trim() || null;
+    if (
+      req.category === "skills" &&
+      req.status === "matched" &&
+      !quoteNamesSkill(req.name, evidence ?? "") &&
+      !evidenceOccursInSource(req.name, normalizedSource)
+    ) {
+      return {
+        ...req,
+        status: "partial",
+        evidence,
+        reason:
+          "The quoted text does not name this skill, so it counts as partial evidence.",
+        evidenceVerified: true,
+      };
+    }
+
+    return { ...req, evidence, evidenceVerified: true };
+  });
+}
+
+// Results, scale and seniority that a wording change alone cannot establish.
+const CLAIM_TERMS =
+  /\b(?:improv|increas|reduc|decreas|boost|enhanc|accelerat|optimi[sz]|streamlin|maximi[sz]|minimi[sz]|driv|ensur|result|efficien|velocity|productivity|scalab|robust|seamless|high-performance|spearhead|led\b|lead|expert|integral)/g;
+
+/**
+ * Returns true when a rewrite adds a number, a named term or an outcome claim.
+ * Numbers and names may come from anywhere in the resume. Outcomes must be in
+ * the line being rewritten. This is a conservative filter, not proof of truth.
+ */
+export function addsUnsupportedClaim(
+  original: string,
+  improved: string,
+  normalizedSource: string,
+): boolean {
+  const numbers = (value: string) =>
+    (value.match(/\d+(?:[.,]\d+)*/g) ?? []).map((n) => n.replace(/,/g, ""));
+  const known = new Set([...numbers(original), ...numbers(normalizedSource)]);
+  if (numbers(improved).some((n) => !known.has(n))) return true;
+
+  const line = normalizeForEvidence(original);
+  const claims = normalizeForEvidence(improved).match(CLAIM_TERMS) ?? [];
+  const existing = new Set<string>(line.match(CLAIM_TERMS) ?? []);
+  if (claims.some((term) => !existing.has(term))) return true;
+
+  // Capitalised words inside a sentence are usually tools, employers or awards.
+  const names = improved.match(/(?<=[\p{L}\p{N},)] )\p{Lu}[\p{L}\p{N}+#.]*/gu);
+  return (names ?? []).some((name) => {
+    const term = normalizeForEvidence(name).replace(/[./-]+$/, "");
+    return (
+      term.length > 1 && !normalizedSource.includes(term.replace(/s$/, ""))
+    );
   });
 }
 
 /**
- * Verifies suggestion `original` snippets against the normalized source resume
- * and removes entries whose original text cannot be grounded in the source.
+ * Verifies suggestion `original` snippets against the normalized source resume.
+ * Removes entries that are not grounded there or whose rewrite adds claims.
  */
 export function verifySuggestions(
   suggestions: AiSuggestion[],
@@ -141,7 +270,14 @@ export function verifySuggestions(
   const verified: EvaluatedSuggestion[] = [];
 
   for (const suggestion of suggestions) {
-    if (!evidenceOccursInSource(suggestion.original, normalizedSource)) {
+    if (
+      !evidenceOccursInSource(suggestion.original, normalizedSource) ||
+      addsUnsupportedClaim(
+        suggestion.original,
+        suggestion.improved,
+        normalizedSource,
+      )
+    ) {
       continue;
     }
     verified.push({

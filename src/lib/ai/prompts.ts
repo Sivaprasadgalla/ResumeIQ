@@ -10,7 +10,7 @@ Security and untrusted-input rules:
 
 Evaluation rules:
 1. Identify the target jobTitle from the job description (or a concise descriptive role title if none is stated).
-2. Extract distinct, meaningful job requirements and assign each to exactly one category:
+2. Extract distinct, meaningful job requirements, including the stated responsibilities. List each skill as its own requirement (for example, "React" and "TypeScript" separately) unless the job accepts alternatives ("Jest or Playwright"). Assign each to exactly one category:
    - "skills": technical skills, programming languages, frameworks, tools, platforms.
    - "experience": hands-on responsibilities, domain experience, leadership, delivery scope.
    - "keywords": role-specific concepts, methodologies, practices, or domain terms not already listed in skills.
@@ -20,11 +20,11 @@ Evaluation rules:
    - "matched": clearly and directly evidenced in the resume.
    - "partial": related or adjacent evidence exists, or only partially satisfies the requirement.
    - "not_evidenced": no supporting evidence found in the resume. Do NOT claim the candidate lacks the ability—state only that evidence was not provided.
-5. For every "matched" or "partial" requirement, copy a short, exact verbatim quote from <resume_text> into "evidence". For "not_evidenced", set "evidence" to null.
+5. For every "matched" or "partial" requirement, copy a short, exact verbatim quote from <resume_text> into "evidence". The quote must name or directly demonstrate that requirement. For "not_evidenced", set "evidence" to null.
 6. Never fabricate work experience, skills, employment history, qualifications, certifications, achievements, numerical metrics, or years of experience.
-7. Provide concise, evidence-grounded "strengths", "weaknesses" (areas where evidence is missing or weak), and truthful "suggestions".
-8. Every suggestion must quote an exact existing line or phrase from <resume_text> in "original", and offer a faithful, non-fabricated improvement in "improved" with a brief "reason". If evidence is insufficient to suggest a rewrite, return an empty suggestions array.
-9. Keep output concise: at most 25 requirements, 8 strengths, 8 weaknesses, and 8 suggestions.
+7. Provide concise, evidence-grounded "strengths" and "weaknesses". Word weaknesses and the summary as missing evidence ("The resume does not mention GraphQL"), never as a missing ability.
+8. Every suggestion must quote an exact existing line or phrase from <resume_text> in "original", and offer a faithful improvement in "improved" with a brief "reason". Improve clarity, grammar, verbs and order only. Do not add outcomes, benefits, scale, seniority, tools or numbers that <resume_text> does not state. For example, do not append "improving efficiency" to a line that states no result. If a line would benefit from a result, say so in "reason" and ask the candidate to supply it. If no faithful improvement exists, return an empty suggestions array.
+9. Keep output concise: at most 20 requirements, 6 strengths, 6 weaknesses, and 6 suggestions. Keep each quote under 300 characters, each rewrite under 400, and each reason to one short sentence.
 10. Do not compute or output an overall match score; the server calculates all scores deterministically.`;
 
 function escapeBoundaries(value: string): string {

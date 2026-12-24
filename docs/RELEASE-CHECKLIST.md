@@ -1,6 +1,10 @@
 # Local release verification
 
-Public launch is gated. There is no verified production URL. The repository remains at 0.1.0.
+The app is deployed at https://resume-iq-analyser.vercel.app. Launch for real resumes remains gated by the unpaid Gemini data terms. The repository remains at 0.1.0.
+
+## Hosted smoke test · 24 December 2026
+
+Run against the deployment of commit 6fe0715 or its equivalent, using one synthetic resume. The deployed commit was not confirmed. PDF extraction, one analysis (gemini-3.1-flash-lite), one cover letter, report restoration after reload, HTTPS, HSTS, CSP and foreign-origin rejection worked. Problems found: a +91 phone number was not masked, two rewrites added unsupported claims, the letter had no paragraph breaks, and the sitemap was empty because SITE_URL was unset. Code changes for these are recorded in NOTES.md and have not been deployed or tested against live Gemini. Fallback models, load and account settings were not tested.
 
 The December 9 screenshots, recording and performance results below describe the previous build. On December 10 the production dashboard switched exclusively to actual workspace data. See NOTES.md for verification of the replacement.
 

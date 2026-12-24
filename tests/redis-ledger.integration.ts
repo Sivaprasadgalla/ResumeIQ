@@ -6,7 +6,12 @@ import { join } from "node:path";
 import { randomUUID } from "node:crypto";
 import { createServer } from "node:net";
 import { expect, it } from "vitest";
-import { RESERVE, RELEASE } from "@/lib/security/operations";
+import {
+  MODEL_RESERVE,
+  REFUND,
+  RELEASE,
+  RESERVE,
+} from "@/lib/security/operations";
 it("reserves a shared rolling budget atomically and expires owner-scoped locks", async () => {
   const dir = await mkdtemp(join(tmpdir(), "resumeiq-redis-"));
   const windows = process.platform === "win32",
@@ -110,6 +115,27 @@ it("reserves a shared rolling budget atomically and expires owner-scoped locks",
     expect(await reserve("fresh", "new", 2, 80)).toBe(0);
     await new Promise((r) => setTimeout(r, 140));
     expect(await cli("exists", "fresh")).toBe("0");
+
+    const model = (daily = 3) =>
+      cli(
+        ...["eval", MODEL_RESERVE, "3", "day", "minute", "tokens"],
+        ...[String(daily), "10", "1000", "10"],
+      ).then((s) => s.split(/\s+/).map(Number));
+    expect(await model()).toEqual([0, 0]);
+    await cli("expire", "day", "50");
+    expect(await model()).toEqual([0, 0]);
+    // Later requests must not restart the daily window.
+    expect(Number(await cli("ttl", "day"))).toBeLessThanOrEqual(50);
+    const [denied, wait] = await model(2);
+    expect(denied).toBe(2);
+    expect(wait).toBeLessThanOrEqual(50);
+
+    // A model refusal returns the shared budget entry and both leases.
+    now += 86400001;
+    expect(await reserve("refund", "refunded")).toBe(0);
+    await cli("eval", REFUND, "3", "in-flight", "refund", "budget", "refunded");
+    expect(await cli("zcard", "budget")).toBe("0");
+    expect(await cli("exists", "refund", "in-flight")).toBe("0");
   } finally {
     server.kill();
     await done;
