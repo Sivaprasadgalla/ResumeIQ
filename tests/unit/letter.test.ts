@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { MockLanguageModelV4 } from "ai/test";
 import { letterRequest, letterResponse } from "@/schemas/letter";
-import { handleLetter, letterPrompt } from "@/lib/ai/letter";
+import { composeLetter, handleLetter, letterPrompt } from "@/lib/ai/letter";
 import { safeFilename } from "@/features/exports/documents";
 const input = {
   resumeText: "Built dashboards for teams. Email a@example.test",
@@ -52,7 +52,10 @@ describe("Letter generation", () => {
           {
             type: "text",
             text: JSON.stringify({
-              letter: "Dear hiring team,\n\nI build dashboards.",
+              greeting: "Dear hiring team,",
+              paragraphs: ["I build\ndashboards.", "Thank you."],
+              signOff: "Sincerely,",
+              applicantName: "Invented Person",
             }),
           },
         ],
@@ -66,7 +69,11 @@ describe("Letter generation", () => {
     });
     const response = await handleLetter(request(input), model);
     expect(response.status).toBe(200);
-    expect(await response.json()).toHaveProperty("letter");
+    // Paragraph breaks are assembled, and a name absent from the resume is omitted.
+    expect(await response.json()).toEqual({
+      letter:
+        "Dear hiring team,\n\nI build dashboards.\n\nThank you.\n\nSincerely,",
+    });
     const bad = new MockLanguageModelV4({
       doGenerate: async () => {
         throw new Error("secret internal detail");
@@ -75,6 +82,18 @@ describe("Letter generation", () => {
     const failed = await handleLetter(request(input), bad);
     expect(failed.status).toBe(503);
     expect(await failed.text()).not.toContain("internal detail");
+  });
+  it("signs with the resume name and rejects an empty body", () => {
+    const output = {
+      greeting: "Dear Sam",
+      paragraphs: ["One.", " "],
+      signOff: "",
+      applicantName: "Alex Sample",
+    };
+    expect(composeLetter(output, "ALEX  Sample\nEngineer")).toBe(
+      "Dear Sam,\n\nOne.\n\nSincerely,\nAlex Sample",
+    );
+    expect(composeLetter({ ...output, paragraphs: [] }, "Alex")).toBe("");
   });
   it("honours cancellation and validation before generation", async () => {
     const model = new MockLanguageModelV4();

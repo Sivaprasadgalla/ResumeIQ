@@ -114,7 +114,7 @@ export function ResultsView() {
           {
             label: "Suggestions",
             value: counts.suggestions,
-            hint: "Truthful rewrite improvements",
+            hint: "Rewrites to review",
             index: 4,
             icon: <Lightbulb size={19} aria-hidden="true" />,
           },

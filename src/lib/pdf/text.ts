@@ -10,14 +10,25 @@ export function normalizeText(text: string) {
     .replace(/\n{3,}/g, "\n\n")
     .trim();
 }
+const isYearList = (value: string) =>
+  (value.match(/\d+/g) ?? []).every((run) => /^(?:19|20)\d{2}$/.test(run));
+
 export function redactContacts(text: string) {
-  return text
-    .replace(/[\w.%+-]{1,64}@[\w.-]+\.[a-z]{2,}/gi, "[email]")
-    .replace(
-      /(?<![\w])(?:\+?\d[ .()-]*)?(?:\(?\d{2,4}\)?[ .-]*){2,3}\d{3,4}(?![\w])/g,
-      (match) => {
-        const digits = match.replace(/\D/g, "").length;
-        return digits >= 10 && digits <= 15 ? "[phone]" : match;
-      },
-    );
+  return (
+    text
+      .replace(/[\w.%+-]{1,64}@[\w.-]+\.[a-z]{2,}/gi, "[email]")
+      // International numbers with any grouping, such as +91 98765 43210.
+      .replace(/(?<![\w+])\+\d(?:[ .()-]*\d){7,14}(?!\w)/g, "[phone]")
+      // Ten-digit numbers written as two groups of five.
+      .replace(/(?<!\w)(?:(?:0|91)[ -]?)?\d{5}[ .-]\d{5}(?!\w)/g, "[phone]")
+      .replace(
+        /(?<![\w])(?:\+?\d[ .()-]*)?(?:\(?\d{2,4}\)?[ .-]*){2,3}\d{3,4}(?![\w])/g,
+        (match) => {
+          const digits = match.replace(/\D/g, "").length;
+          return digits >= 10 && digits <= 15 && !isYearList(match)
+            ? "[phone]"
+            : match;
+        },
+      )
+  );
 }

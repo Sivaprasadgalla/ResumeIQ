@@ -1,13 +1,13 @@
 import type { MetadataRoute } from "next";
+import { publicOrigin } from "@/lib/site";
 export default function robots(): MetadataRoute.Robots {
+  const origin = publicOrigin();
   return {
     rules: {
       userAgent: "*",
       allow: ["/", "/privacy"],
       disallow: ["/dashboard", "/api/"],
     },
-    ...(process.env.SITE_URL
-      ? { sitemap: new URL("/sitemap.xml", process.env.SITE_URL).href }
-      : {}),
+    ...(origin ? { sitemap: new URL("/sitemap.xml", origin).href } : {}),
   };
 }

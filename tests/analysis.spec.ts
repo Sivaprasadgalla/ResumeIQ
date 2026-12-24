@@ -261,10 +261,12 @@ test("supports cancellation and retry recovery on analysis errors", async ({
     { times: 1 },
   );
 
-  await page.getByRole("button", { name: "Analyse resume" }).click();
-  await page.waitForRequest((request) =>
+  // Listen before clicking: the request can start before the click resolves.
+  const analysisRequest = page.waitForRequest((request) =>
     request.url().includes(analysisEndpoint),
   );
+  await page.getByRole("button", { name: "Analyse resume" }).click();
+  await analysisRequest;
   await page.getByRole("button", { name: "Cancel analysis" }).click();
   releaseCancel();
 

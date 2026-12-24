@@ -5,8 +5,8 @@ import {
   textSchema,
 } from "@/features/resume/validation";
 
-export const PROMPT_VERSION = "1.0.0";
-export const SCORING_VERSION = "1.0.0";
+export const PROMPT_VERSION = "1.1.0";
+export const SCORING_VERSION = "1.1.0";
 export const MAX_ANALYSIS_BODY_BYTES = 64 * 1024;
 export const ANALYSIS_DISCLAIMER =
   "Compatibility estimate based on provided text evidence, not an official ATS score or hiring probability.";

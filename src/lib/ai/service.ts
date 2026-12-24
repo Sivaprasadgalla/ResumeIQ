@@ -18,9 +18,10 @@ import {
   MAX_OUTPUT_TOKENS,
   MAX_TRANSIENT_RETRIES,
   MODEL_TEMPERATURE,
-  supportsMinimalThinking,
+  thinkingOptions,
 } from "./config";
 import { AnalysisError, mapAiError } from "./errors";
+import { fitModelOutput } from "./model-output";
 import {
   ANALYSIS_INSTRUCTIONS,
   buildAnalysisPrompt,
@@ -113,13 +114,7 @@ async function executeStreamAttempt(
       firstChunkMs: AI_FIRST_CHUNK_TIMEOUT_MS,
       chunkMs: AI_CHUNK_TIMEOUT_MS,
     },
-    ...(supportsMinimalThinking(modelId)
-      ? {
-          providerOptions: {
-            google: { thinkingConfig: { thinkingLevel: "minimal" as const } },
-          },
-        }
-      : {}),
+    providerOptions: thinkingOptions(modelId),
     onError({ error }) {
       capturedError = error;
     },
@@ -235,7 +230,9 @@ export async function runResumeAnalysis(
 
   options.onStage?.("validating_results");
 
-  const parsed = aiAnalysisSchema.safeParse(attemptResult.rawOutput);
+  const parsed = aiAnalysisSchema.safeParse(
+    fitModelOutput(attemptResult.rawOutput),
+  );
   if (!parsed.success) {
     throw new AnalysisError(
       502,

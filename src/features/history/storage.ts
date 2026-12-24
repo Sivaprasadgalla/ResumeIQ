@@ -1,5 +1,10 @@
 import { z } from "zod";
-import { analysisReportSchema, type AnalysisReport } from "@/schemas/analysis";
+import {
+  analysisReportSchema,
+  PROMPT_VERSION,
+  SCORING_VERSION,
+  type AnalysisReport,
+} from "@/schemas/analysis";
 import { redactContacts } from "@/lib/pdf/text";
 
 const DATABASE = "resumeiq-history";
@@ -116,6 +121,9 @@ export async function fingerprintAnalysisInputs(
 ): Promise<string> {
   const input = JSON.stringify([
     "resumeiq-analysis-cache-v1",
+    // Reanalyse the same inputs after the prompt or scoring rules change.
+    PROMPT_VERSION,
+    SCORING_VERSION,
     resumeText,
     jobDescription,
   ]);
