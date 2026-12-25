@@ -1,4 +1,5 @@
 import {
+  findNumbers,
   mentionsName,
   OUTCOME_TERMS,
   STRENGTH_TERMS,
@@ -26,22 +27,6 @@ const STRENGTH = STRENGTH_TERMS;
 const OUTCOME = `${OUTCOME_TERMS}|lead(?!\\p{L}*\\s+to\\b)`;
 const INTENT =
   /\b(?:eager|interested|interest in|look forward|looking forward|excited|opportunity|drawn to|hope to|thank you|appreciate)\b/i;
-const NUMBER_WORDS: Record<string, string> = Object.fromEntries(
-  "two three four five six seven eight nine ten eleven twelve"
-    .split(" ")
-    .map((word, index) => [word, String(index + 2)]),
-);
-
-function numbers(text: string): { shown: string; value: string }[] {
-  const pattern = new RegExp(
-    `\\d+(?:[.,]\\d+)*|\\b(?:${Object.keys(NUMBER_WORDS).join("|")})\\b`,
-    "gi",
-  );
-  return Array.from(text.matchAll(pattern), ([shown]) => ({
-    shown,
-    value: NUMBER_WORDS[shown.toLowerCase()] ?? shown.replace(/,/g, ""),
-  }));
-}
 
 function sentences(letter: string) {
   const found: { sentence: string; start: number }[] = [];
@@ -74,7 +59,9 @@ export function findUnsupportedClaims(
   const given = normalizeForEvidence(sources.names.join(" "));
   const job = normalizeForEvidence(sources.job);
   const known = new Set(
-    numbers(sources.resume + " " + sources.names.join(" ")).map((n) => n.value),
+    findNumbers(sources.resume + " " + sources.names.join(" ")).map(
+      (n) => n.value,
+    ),
   );
   const seen = new Set<string>();
   const claims: LetterClaim[] = [];
@@ -83,7 +70,7 @@ export function findUnsupportedClaims(
     if (seen.has(sentence)) continue;
     seen.add(sentence);
     const intent = INTENT.test(sentence);
-    const terms = numbers(sentence)
+    const terms = findNumbers(sentence)
       .filter((n) => !known.has(n.value))
       .map((n) => n.shown);
 

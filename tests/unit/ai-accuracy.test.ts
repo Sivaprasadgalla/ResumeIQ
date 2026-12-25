@@ -85,6 +85,36 @@ describe("evidence checks", () => {
   });
 });
 
+describe("misquoted evidence", () => {
+  const source =
+    "Frontend: React.js, Next.js, JavaScript\n● Built stores with Node.js and MongoDB.";
+  const check = (name: string, quote: string) =>
+    verifyRequirementEvidence([skill(name, quote)], source)[0];
+  it("uses the resume line that names the skill", () => {
+    expect(check("Next.js", "React.js and Next.js")).toMatchObject({
+      status: "matched",
+      evidence: "Frontend: React.js, Next.js, JavaScript",
+      evidenceVerified: true,
+    });
+    expect(check("MongoDB", "Node.js, MongoDB")).toMatchObject({
+      status: "matched",
+      evidence: "Built stores with Node.js and MongoDB.",
+    });
+    expect(check("React", "React and Next")).toMatchObject({
+      status: "matched",
+    });
+  });
+  it.each(["Java", "Kubernetes", "SQL", "Next.js testing"])(
+    "still rejects %s",
+    (name) => {
+      expect(check(name, "Five years of " + name)).toMatchObject({
+        status: "not_evidenced",
+        evidence: null,
+      });
+    },
+  );
+});
+
 describe("rewrite checks", () => {
   const source =
     "Frontend engineer with 4 years of experience.\nWorked with designers on a shared component library.\nReduced load time by 20% using React.";

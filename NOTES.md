@@ -1,5 +1,48 @@
 # Engineering notes
 
+## Tailored resume and audit · 25 December 2026
+
+### Feature
+
+`/dashboard/tailored-resume` turns the uploaded resume into a version worded for the job. It adds one endpoint, `POST /api/v1/tailored-resume`, and one free MIT package, `docx` (9.16.0, chosen because it passes pnpm's minimum release age). `fflate`, already used by `docx`, is a development dependency for reading Word files in tests.
+
+- The server numbers the resume lines. The model returns structured sections and cites the lines behind each bullet, so every rewrite can be compared with its source.
+- `src/lib/resume/verify.ts` removes skills, summary sentences and facts the source does not contain. A bullet that adds a claim, drops a number or overstates the role returns to the original wording. Facts from one entry that are far apart in the source are listed for the user to compare.
+- The user can add true facts the resume leaves out. These count as source lines.
+- Email and phone stay masked in the request. The browser puts them back from the original text.
+- The review panel lists original lines that were left out, job terms not named, and missing contact details or dates. It does not claim an ATS score.
+- Word, PDF and TXT share one list of blocks in `src/features/exports/resume.ts`: one column, conventional headings, no tables.
+- The resume lives in tab memory and is lost on refresh, like the letter.
+- Letters and tailoring share `src/lib/ai/run-with-fallback.ts`. The analysis handler still has its own loop because it streams.
+
+### Audit findings
+
+- Fixed: name matching used substrings, so "Java" passed for "JavaScript" and "AWS" for "award". This affected rewrites and the letter check.
+- Fixed: a tool at the start of a rewrite was not checked. Unmet requirements are now checked anywhere in the line.
+- Fixed: "Helped with migrating" could become "Migrated".
+- Fixed: some PDFs store right-aligned dates away from their jobs, and a live run swapped the dates of two jobs.
+- Fixed: `NoOutputGeneratedError` was reported as an outage.
+- Open: a resume and job description near their limits in a non-Latin script can exceed the 64 KiB body limit, although the form accepts them.
+- Open: several packages have newer versions. `pnpm audit` reported no known vulnerabilities, so none were upgraded.
+
+Scoring version is 1.3.1 and the analysis prompt is 1.5.0, so earlier inputs are analysed again.
+
+### First run with a real resume
+
+A run with the owner's own resume and a sample job description found problems the invented resume had not. No personal text is stored in the repository.
+
+- Fixed: when the model misquoted its evidence, the skill was marked as missing even if the resume named it. The resume line that names the skill now replaces the bad quote.
+- Fixed: the model returned 11 of about 35 requirements, so the score was too high. The prompt now allows 40 and asks for one entry per line. `src/lib/scoring/job-terms.ts` then adds known tools and practices the model skipped and merges alternatives, so "PostgreSQL or MongoDB" is met by either. Practices such as "Agile" are always filed under keywords, because one entry in the small experience category moved the score from 68% to 53% between runs. With that, four live runs on the same resume and job counted 30 to 34 requirements and scored 60, 64, 67 and 68%, against 75% before. The remaining spread comes from how the model splits the duties. The list covers common software names only. Other professions, unlisted tools and general duties still depend on the model.
+- The analysis output ceiling is now 8,192 tokens to fit the longer list. A host that sets `ANALYSIS_OUTPUT_TOKENS=4096` should raise it.
+- Fixed: a PDF that stores joined letters such as "fi" separately produced split words, including a misspelt employer. Pieces that touch are now joined.
+- Fixed: the tailored resume dropped project technology lists, the achievements section and the personal website. The prompt names these, the browser finds a labelled site, and the review panel lists any tool missing from a list and any sentence no new line covers. Before, a dropped line passed when its words appeared anywhere else.
+- Fixed: a matched degree was listed as a missing job term.
+- Tailoring runs at temperature 0.5, and each bullet names the job requirement it supports. The free Flash Lite models still copy most bullets that already read well. In five calls with nearly the same final prompt, each reworded one work bullet, plus the summary and the order. Two larger free models returned 503 when tried, so they were not compared.
+
+### Verification
+
+Lint, typecheck, unit tests, the Redis integration, the production build and all Playwright tests passed locally on Node 24. Live Gemini runs with one invented resume returned correct employers and dates after the PDF fix, ignored an instruction hidden in the job description, and named GraphQL only when it was added as a fact. One synthetic resume is a small sample. No real tracking system was tested, and the hosted app has not been deployed or checked.
+
 ## Missing rewrite suggestions · 24 December 2026
 
 A hosted analysis with prompt 1.3.0 got all 10 expected findings right and ignored a hidden instruction, but returned no rewrites. On 40 handwritten rewrites, the 1.3.0 filter kept the same 26 of 28 faithful ones as before and removed 12 of 12 overstated ones, up from 9. The filter change is therefore an unlikely cause, but the app did not record what the model offered.

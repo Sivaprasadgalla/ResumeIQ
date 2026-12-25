@@ -1,3 +1,4 @@
+import type { DocumentDefinition } from "pdfmake/build/pdfmake";
 import type { ExportDocument } from "./documents";
 import { safeFilename } from "./documents";
 /** Employers may see a letter, so only reports carry the product name. */
@@ -47,19 +48,24 @@ export function pdfDefinition(doc: ExportDocument) {
     }),
   };
 }
-export async function exportPdf(doc: ExportDocument) {
+export async function downloadPdf(
+  definition: DocumentDefinition,
+  filename: string,
+) {
   const [{ default: pdf }, { default: fonts }] = await Promise.all([
     import("pdfmake/build/pdfmake"),
     import("pdfmake/build/vfs_fonts"),
   ]);
   pdf.addVirtualFileSystem(fonts);
-  await pdf
-    .createPdf(pdfDefinition(doc))
-    .download(
-      safeFilename(
-        doc.label + "-" + doc.title,
-        "pdf",
-        doc.label === "Cover letter" ? "" : undefined,
-      ),
-    );
+  await pdf.createPdf(definition).download(filename);
+}
+export function exportPdf(doc: ExportDocument) {
+  return downloadPdf(
+    pdfDefinition(doc),
+    safeFilename(
+      doc.label + "-" + doc.title,
+      "pdf",
+      doc.label === "Cover letter" ? "" : undefined,
+    ),
+  );
 }

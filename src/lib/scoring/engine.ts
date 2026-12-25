@@ -9,7 +9,14 @@ import type {
   RequirementPriority,
   RequirementStatus,
 } from "@/schemas/analysis";
-import { mentionsName, OUTCOME_TERMS, STRENGTH_TERMS } from "./claim-terms";
+import {
+  findNumbers,
+  mentionsName,
+  OUTCOME_TERMS,
+  overstatesRole,
+  STRENGTH_TERMS,
+} from "./claim-terms";
+import { completeRequirements } from "./job-terms";
 
 export const CATEGORY_ORDER: readonly RequirementCategory[] = [
   "skills",
@@ -135,7 +142,7 @@ const GENERIC_SKILLS = new Set(
   ),
 );
 
-function skillTokens(value: string): string[] {
+export function skillTokens(value: string): string[] {
   return normalizeForEvidence(value)
     .split(/[\s/]+/)
     .map((token) => token.replace(/^[.-]+|[.-]+$/g, ""))
@@ -173,9 +180,23 @@ function quoteNamesSkill(name: string, quote: string): boolean {
   );
 }
 
+/** Finds the resume line that names a skill, for when a quote was misquoted. */
+function lineNamingSkill(name: string, sourceText: string): string | null {
+  const wanted = skillTokens(name);
+  if (!wanted.length) return null;
+  const line = sourceText.split("\n").find(
+    (text) =>
+      evidenceOccursInSource(name, normalizeForEvidence(text)) ||
+      // Same skill in another common spelling, such as React and React.js.
+      (wanted.length === 1 && skillTokens(text).includes(wanted[0])),
+  );
+  return line?.replace(/^[\s•●*-]+/, "").trim() || null;
+}
+
 /**
  * Verifies every matched/partial requirement quote against the normalized
- * source resume. Unsupported claims are downgraded to `not_evidenced`.
+ * source resume. Unsupported claims are downgraded to `not_evidenced`, unless
+ * the resume itself names the skill: then that line replaces the bad quote.
  */
 export function verifyRequirementEvidence(
   requirements: AiRequirement[],
@@ -194,6 +215,11 @@ export function verifyRequirementEvidence(
 
     const verified = evidenceOccursInSource(req.evidence, normalizedSource);
     if (!verified) {
+      const line =
+        req.category === "skills" || req.category === "keywords"
+          ? lineNamingSkill(req.name, sourceText)
+          : null;
+      if (line) return { ...req, evidence: line, evidenceVerified: true };
       return {
         ...req,
         status: "not_evidenced",
@@ -234,29 +260,74 @@ const CLAIM_TERMS = new RegExp(
 /**
  * Returns true when a rewrite adds a number, a named term or an outcome claim.
  * Numbers and names may come from anywhere in the resume. Outcomes must be in
- * the line being rewritten. This is a conservative filter, not proof of truth.
+ * the line being rewritten. `absentTerms` are job terms the resume lacks, which
+ * also catches a tool named at the start of a line. This is a conservative
+ * filter, not proof of truth.
  */
 export function addsUnsupportedClaim(
   original: string,
   improved: string,
   normalizedSource: string,
+  absentTerms: string[] = [],
 ): boolean {
-  const numbers = (value: string) =>
-    (value.match(/\d+(?:[.,]\d+)*/g) ?? []).map((n) => n.replace(/,/g, ""));
+  const numbers = (value: string) => findNumbers(value).map((n) => n.value);
   const known = new Set([...numbers(original), ...numbers(normalizedSource)]);
   if (numbers(improved).some((n) => !known.has(n))) return true;
 
   const line = normalizeForEvidence(original);
-  const claims = normalizeForEvidence(improved).match(CLAIM_TERMS) ?? [];
+  const rewrite = normalizeForEvidence(improved);
+  if (absentTerms.some((term) => mentionsName(rewrite, term))) return true;
+  const claims = rewrite.match(CLAIM_TERMS) ?? [];
   const existing = new Set<string>(line.match(CLAIM_TERMS) ?? []);
   if (claims.some((term) => !existing.has(term))) return true;
 
   // Capitalised words inside a sentence are usually tools, employers or awards.
-  const names = improved.match(/(?<=[\p{L}\p{N},)] )\p{Lu}[\p{L}\p{N}+#.]*/gu);
+  const names = improved.match(
+    /(?<=[\p{L}\p{N},):;] |[(/])\p{Lu}[\p{L}\p{N}+#.]*/gu,
+  );
   return (names ?? []).some((name) => {
     const term = normalizeForEvidence(name).replace(/[./-]+$/, "");
     return term.length > 1 && !mentionsName(normalizedSource, term);
   });
+}
+
+/**
+ * Lists specific terms from the job and its unmet requirements that the resume
+ * does not contain, such as tools, acronyms and one-word skills.
+ */
+export function findAbsentTerms(
+  sourceText: string,
+  gaps: string[],
+  job = "",
+): string[] {
+  const source = normalizeForEvidence(sourceText);
+  const tokens = new Set(skillTokens(sourceText));
+  const words = (value: string, pattern: RegExp) => value.match(pattern) ?? [];
+  // Inner capitals, digits and symbols mark names: GraphQL, AWS, C++, S3.
+  const specific =
+    /(?<![\p{L}\p{N}])\p{L}[\p{L}.]*[\p{Lu}\p{N}+#][\p{L}\p{N}+#]*/gu;
+  // Headings in capitals would otherwise make ordinary words look like names.
+  const jobText = job
+    .split("\n")
+    .filter((line) => /\p{Ll}/u.test(line))
+    .join("\n");
+  const candidates = [
+    ...words(jobText, specific),
+    ...gaps.flatMap((gap) => {
+      const parts = skillTokens(gap);
+      return [
+        ...words(gap, specific),
+        ...words(gap, /(?<=\s)\p{Lu}[\p{L}\p{N}+#.]+/gu),
+        ...(parts.length === 1 ? parts : [gap]),
+      ];
+    }),
+  ].map((term) => normalizeForEvidence(term).replace(/[./-]+$/, ""));
+  return [...new Set(candidates)].filter(
+    (term) =>
+      term.length > 1 &&
+      !mentionsName(source, term) &&
+      !skillTokens(term).every((token) => tokens.has(token)),
+  );
 }
 
 /**
@@ -266,8 +337,10 @@ export function addsUnsupportedClaim(
 export function verifySuggestions(
   suggestions: AiSuggestion[],
   sourceText: string,
+  gaps: string[] = [],
 ): EvaluatedSuggestion[] {
   const normalizedSource = normalizeForEvidence(sourceText);
+  const absentTerms = findAbsentTerms(sourceText, gaps);
   const verified: EvaluatedSuggestion[] = [];
 
   for (const suggestion of suggestions) {
@@ -277,7 +350,9 @@ export function verifySuggestions(
         suggestion.original,
         suggestion.improved,
         normalizedSource,
-      )
+        absentTerms,
+      ) ||
+      overstatesRole(suggestion.original, suggestion.improved)
     ) {
       continue;
     }
@@ -490,16 +565,26 @@ export function evaluateAndScoreAnalysis(
   aiOutput: AiAnalysisOutput,
   normalizedResumeSource: string,
   config?: ScoringConfig,
+  normalizedJob = "",
 ) {
   const verifiedRequirements = verifyRequirementEvidence(
     aiOutput.requirements,
     normalizedResumeSource,
   );
-  const requirements = deduplicateRequirements(verifiedRequirements);
+  const requirements = deduplicateRequirements(
+    completeRequirements(
+      verifiedRequirements,
+      normalizedJob,
+      normalizedResumeSource,
+    ),
+  );
   const score = calculateDeterministicScore(requirements, config);
   const suggestions = verifySuggestions(
     aiOutput.suggestions,
     normalizedResumeSource,
+    requirements
+      .filter((item) => item.status === "not_evidenced")
+      .map((item) => item.name),
   );
   const skillGroups = buildSkillGroups(requirements);
 

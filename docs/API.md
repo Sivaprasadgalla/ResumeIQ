@@ -7,6 +7,7 @@ The Node.js App Router handlers accept requests from the configured workspace or
 | POST /api/v1/resume/parse | Multipart, exactly one file field named `file` | JSON with text, redactedText, pageCount, characterCount and warnings |
 | POST /api/v1/analysis | JSON with resumeText, jobDescription, consent equal to true | Server-sent events with progress followed by complete or error |
 | POST /api/v1/cover-letter | JSON with analysis source fields, recipient and style fields below | JSON with a validated plain-text letter |
+| POST /api/v1/tailored-resume | JSON with analysis source fields, title, gaps and notes | JSON with a structured resume and review notes |
 | GET /api/v1/health | None | `{"status":"ok"}` |
 
 ## PDF extraction
@@ -41,6 +42,21 @@ Résumé length is capped at 30,000 characters and job description at 15,000. JS
 ```
 
 Title and company allow 160 characters, manager 120 and preferences 1,000. Supply up to 12 excerpts of 500 characters each. The server discards excerpts absent from the normalized source. Tone accepts Professional, Confident, Conversational or Formal. Length accepts Concise, Standard or Detailed. A success has the shape `{"letter":"Dear hiring team,\n\nI built dashboards with TypeScript."}`. The endpoint returns a complete validated object, caps output at 9,000 characters and observes request cancellation. The browser preserves the previous draft on failure or cancellation.
+
+## Tailored resume
+
+```json
+{
+  "resumeText":"Built dashboards with TypeScript.",
+  "jobDescription":"Engineer with TypeScript and GraphQL experience.",
+  "consent":true,
+  "title":"Engineer",
+  "gaps":["GraphQL"],
+  "notes":""
+}
+```
+
+Title allows 160 characters, gaps up to 60 names of 160 characters, and notes 1,500. Notes are facts the applicant adds and count as resume text. A success contains `resume` (name, headline, contact, summary, skills and sections) and `review` (changes, restored, removed and toCheck). The contract is in [tailored-resume.ts](../src/schemas/tailored-resume.ts). `contact` holds only a location, because the browser adds the masked email and phone. Output that exceeds the token limit returns 422 with code `too_large`.
 
 ## Errors and limits
 

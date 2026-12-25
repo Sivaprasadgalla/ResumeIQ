@@ -1,6 +1,7 @@
 import { createHmac, randomUUID } from "node:crypto";
 import { readCooldown, writeCooldown } from "./cooldown";
 import { LETTER_PROMPT_VERSION } from "@/schemas/letter";
+import { TAILOR_PROMPT_VERSION } from "@/schemas/tailored-resume";
 import { isIP } from "node:net";
 import { getRedis } from "@/lib/redis";
 import { Ratelimit } from "@upstash/ratelimit";
@@ -9,7 +10,7 @@ import { AnalysisError } from "@/lib/ai/errors";
 import { PROMPT_VERSION, SCORING_VERSION } from "@/schemas/analysis";
 import { modelKey, type ModelQuota } from "@/lib/ai/models";
 
-export type Operation = "parse" | "analysis" | "letter";
+export type Operation = "parse" | "analysis" | "letter" | "tailor";
 export class GuardError extends AnalysisError {
   constructor(
     status: number,
@@ -159,7 +160,11 @@ export async function reserve(
   const inFlight = prefix + group + ":active";
   const version = [
     process.env.GEMINI_MODEL,
-    op === "letter" ? LETTER_PROMPT_VERSION : PROMPT_VERSION,
+    op === "letter"
+      ? LETTER_PROMPT_VERSION
+      : op === "tailor"
+        ? TAILOR_PROMPT_VERSION
+        : PROMPT_VERSION,
     SCORING_VERSION,
     1,
     op,
@@ -257,7 +262,7 @@ export async function reserve(
         1,
         Math.floor(modelQuota.tokensPerMinute * utilization),
       );
-      const outputEstimate = op === "analysis" ? 4096 : 1800;
+      const outputEstimate = op === "analysis" || op === "tailor" ? 8192 : 1800;
       const estimate = Math.max(
         1,
         Math.ceil(payload.length / 4) + outputEstimate,

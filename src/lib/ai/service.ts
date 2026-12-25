@@ -251,7 +251,12 @@ export async function runResumeAnalysis(
 
   options.onStage?.("calculating_score");
 
-  const evaluated = evaluateAndScoreAnalysis(parsed.data, normalizedResume);
+  const evaluated = evaluateAndScoreAnalysis(
+    parsed.data,
+    normalizedResume,
+    undefined,
+    normalizedJob,
+  );
   const offered = attemptResult.rawOutput.suggestions.length;
   options.onRewrites?.({
     rewritesOffered: offered,

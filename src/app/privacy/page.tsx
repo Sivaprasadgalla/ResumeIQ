@@ -16,11 +16,12 @@ export default function Privacy() {
         </p>
         <h2>External processing</h2>
         <p>
-          Analysis and letter generation each require consent. The server sends
-          resume text and the job description. For letters it also sends
-          supporting excerpts, the recipient details and your settings. Common
-          email addresses and phone numbers are masked. Names, addresses and
-          identifying career details may remain.
+          Analysis, resume tailoring and letter generation each require consent.
+          The server sends resume text and the job description. For a tailored
+          resume it also sends unmet requirements and any facts you add. For
+          letters it also sends supporting excerpts, the recipient details and
+          your settings. Common email addresses and phone numbers are masked.
+          Names, addresses and identifying career details may remain.
         </p>
         <p>
           The processing provider may use unpaid-service inputs and outputs to
@@ -38,24 +39,25 @@ export default function Privacy() {
         </p>
         <h2>This tab and device</h2>
         <p>
-          The original file, extracted text, job description and edited letter
-          live in tab memory. Completed analyses are automatically saved in this
-          browser&apos;s IndexedDB, up to 10 reports. Reports may include
-          evidence excerpts, and a one-way fingerprint of the extracted resume
-          and job description is saved to reuse a matching result. The original
-          file, extracted resume text and full job description are not saved.
-          Other users of the same browser profile may access saved reports.
-          Delete individual reports or clear all history in Settings. Clearing
-          this site&apos;s browser data also removes them.
+          The original file, extracted text, job description, tailored resume
+          and edited letter live in tab memory. Contact details are added to the
+          tailored resume in this browser. Completed analyses are automatically
+          saved in this browser&apos;s IndexedDB, up to 10 reports. Reports may
+          include evidence excerpts, and a one-way fingerprint of the extracted
+          resume and job description is saved to reuse a matching result. The
+          original file, extracted resume text and full job description are not
+          saved. Other users of the same browser profile may access saved
+          reports. Delete individual reports or clear all history in Settings.
+          Clearing this site&apos;s browser data also removes them.
         </p>
         <p>Appearance preferences are stored locally.</p>
         <h2>Exports and operational data</h2>
         <p>
-          PDF and text downloads are created on this device. Downloaded files
-          and clipboard copies remain under your control after clearing the
-          workspace. Abuse protection can store temporary keyed identifiers,
+          PDF, Word and text downloads are created on this device. Downloaded
+          files and clipboard copies remain under your control after clearing
+          the workspace. Abuse protection can store temporary keyed identifiers,
           counters and request locks. Shared storage does not retain source
-          documents, letters or analysis results.
+          documents, tailored resumes, letters or analysis results.
         </p>
         <h2>Interpreting results</h2>
         <p>

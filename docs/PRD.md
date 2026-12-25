@@ -6,7 +6,7 @@ A guest-first AI résumé and job-description matching portfolio application. Ta
 
 ## Scope
 
-P0: dashboard, PDF upload (4 MB), pasted job description (15,000 characters), text extraction, evidence-based matching, skill gaps, truthful bullet rewrites, responsive themes, error states, automatic browser-local analysis history with delete controls. P1: cover letter, print/export, four palettes. No accounts or permanent server résumé storage.
+P0: dashboard, PDF upload (4 MB), pasted job description (15,000 characters), text extraction, evidence-based matching, skill gaps, truthful bullet rewrites, responsive themes, error states, automatic browser-local analysis history with delete controls. P1: cover letter, tailored resume with Word/PDF/TXT download, print/export, four palettes. No accounts or permanent server résumé storage.
 
 ## Journey
 

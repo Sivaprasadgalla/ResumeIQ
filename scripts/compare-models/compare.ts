@@ -145,7 +145,10 @@ export function checkAnalysis(
   const quoted = raw.requirements.filter((r) => r.status !== "not_evidenced");
   const kept = new Set(report.suggestions.map((s) => s.improved));
   const wrong = testCase.expected.flatMap(({ label, name, accept }) => {
-    const found = report.requirements.filter((r) => name.test(r.name));
+    // Entries the app added say nothing about the model.
+    const found = report.requirements.filter(
+      (r) => !r.id.startsWith("job-") && name.test(r.name),
+    );
     if (!found.length) return [`${label}: missing`];
     return found.some((r) => accept.includes(r.status))
       ? []

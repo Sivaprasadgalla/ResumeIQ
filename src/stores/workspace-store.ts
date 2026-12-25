@@ -9,10 +9,14 @@ import type {
   AnalysisReport,
   AnalysisStage,
 } from "@/schemas/analysis";
+import type { TailoredResult } from "@/schemas/tailored-resume";
 
 export type WorkspaceState = {
   draft: string;
   edited: boolean;
+  tailored: TailoredResult | null;
+  tailoredEdited: boolean;
+  tailoredNotes: string;
   historyWarning: string;
   file: File | null;
   pdfBusy: boolean;
@@ -52,15 +56,25 @@ export type WorkspaceState = {
 export function hasUnsavedWork(state: WorkspaceState) {
   return Boolean(
     state.draft.trim() ||
+    state.tailored ||
+    state.tailoredNotes.trim() ||
     state.file ||
     state.parsedResume ||
     state.jobDescription.trim(),
   );
 }
 
-const initialState = {
+/** Everything written for one analysis, which a new analysis replaces. */
+const emptyOutputs = {
   draft: "",
   edited: false,
+  tailored: null,
+  tailoredEdited: false,
+  tailoredNotes: "",
+};
+
+const initialState = {
+  ...emptyOutputs,
   historyWarning: "",
   file: null,
   pdfBusy: false,
@@ -97,8 +111,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set) => ({
   setAnalysisReport: (analysisReport) =>
     set({
       analysisReport,
-      draft: "",
-      edited: false,
+      ...emptyOutputs,
       skillFilters: { ...INITIAL_SKILL_FILTERS },
       reviewedSuggestions: [],
     }),
@@ -121,8 +134,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set) => ({
     set({
       analysisStage: "idle",
       analysisReport: null,
-      draft: "",
-      edited: false,
+      ...emptyOutputs,
       analysisError: null,
       skillFilters: { ...INITIAL_SKILL_FILTERS },
       reviewedSuggestions: [],
@@ -136,8 +148,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set) => ({
       parsedResume: null,
       analysisStage: "idle",
       analysisReport: null,
-      draft: "",
-      edited: false,
+      ...emptyOutputs,
       analysisError: null,
       skillFilters: { ...INITIAL_SKILL_FILTERS },
       reviewedSuggestions: [],

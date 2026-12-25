@@ -3,7 +3,7 @@ import type { LanguageModel } from "ai";
 import { createHmac } from "node:crypto";
 import { getAiRuntimeConfig } from "./config";
 
-export type AiOperation = "analysis" | "letter";
+export type AiOperation = "analysis" | "letter" | "tailor";
 
 export type ModelQuota = {
   requestsPerMinute: number;
@@ -31,7 +31,7 @@ const VERIFIED_MODELS: readonly AiModelDefinition[] = [
     freeTier: true,
     structuredOutput: true,
     enabled: true,
-    operations: ["analysis", "letter"],
+    operations: ["analysis", "letter", "tailor"],
     quota: {
       requestsPerMinute: 15,
       requestsPerDay: 500,
@@ -46,7 +46,7 @@ const VERIFIED_MODELS: readonly AiModelDefinition[] = [
     freeTier: true,
     structuredOutput: true,
     enabled: true,
-    operations: ["analysis", "letter"],
+    operations: ["analysis", "letter", "tailor"],
     quota: {
       requestsPerMinute: 15,
       requestsPerDay: 500,
@@ -61,7 +61,7 @@ const VERIFIED_MODELS: readonly AiModelDefinition[] = [
     freeTier: true,
     structuredOutput: true,
     enabled: true,
-    operations: ["analysis", "letter"],
+    operations: ["analysis", "letter", "tailor"],
     quota: {
       requestsPerMinute: 5,
       requestsPerDay: 20,
@@ -76,7 +76,7 @@ const VERIFIED_MODELS: readonly AiModelDefinition[] = [
     freeTier: true,
     structuredOutput: true,
     enabled: true,
-    operations: ["analysis", "letter"],
+    operations: ["analysis", "letter", "tailor"],
     quota: {
       requestsPerMinute: 5,
       requestsPerDay: 20,
@@ -91,7 +91,7 @@ const VERIFIED_MODELS: readonly AiModelDefinition[] = [
     freeTier: true,
     structuredOutput: true,
     enabled: true,
-    operations: ["analysis", "letter"],
+    operations: ["analysis", "letter", "tailor"],
     quota: {
       requestsPerMinute: 5,
       requestsPerDay: 20,

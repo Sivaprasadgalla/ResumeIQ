@@ -40,7 +40,7 @@ describe("production request protection", () => {
   it("blocks expensive public operations without Redis", async () => {
     vi.stubEnv("NODE_ENV", "production");
     vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "");
-    for (const op of ["parse", "analysis", "letter"] as const)
+    for (const op of ["parse", "analysis", "letter", "tailor"] as const)
       await expect(reserve(req, op)).rejects.toMatchObject({ status: 503 });
   });
   it("handles Redis failure and invalid replies before model use", async () => {

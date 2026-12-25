@@ -37,13 +37,17 @@ export function SettingsView() {
         <h2>Workspace and privacy</h2>
         <p>
           Clearing this tab removes the current resume, job description,
-          analysis and letter. Saved reports have separate deletion controls
-          above.
+          analysis, tailored resume and letter. Saved reports have separate
+          deletion controls above.
         </p>
         <div className="actions">
           <Button
             onClick={() => {
-              if (confirm("Clear the current resume, analysis and letter?")) {
+              if (
+                confirm(
+                  "Clear the current resume, analysis, tailored resume and letter?",
+                )
+              ) {
                 useWorkspaceStore.getState().resetWorkspace();
                 setStatus("Workspace cleared.");
               }
@@ -81,7 +85,7 @@ export function SettingsView() {
         </p>
         <p>
           An external service receives contact-masked source text after you
-          consent to analysis or letter generation.
+          consent to analysis, resume tailoring or letter generation.
         </p>
         <Link className="btn" href="/privacy">
           Privacy policy

@@ -76,9 +76,13 @@ export function ResultsView() {
           <Button
             type="button"
             onClick={() => {
+              const { draft, tailored, tailoredNotes } =
+                useWorkspaceStore.getState();
               if (
-                !useWorkspaceStore.getState().draft.trim() ||
-                confirm("Clear these results and your cover letter?")
+                !(draft.trim() || tailored || tailoredNotes.trim()) ||
+                confirm(
+                  "Clear these results, your tailored resume and your cover letter?",
+                )
               )
                 clearAnalysis();
             }}
@@ -244,6 +248,9 @@ export function ResultsView() {
           <Link className="btn primary" href="/dashboard/skills">
             View skill gap analysis
             <ArrowRight size={15} aria-hidden="true" />
+          </Link>
+          <Link className="btn" href="/dashboard/tailored-resume">
+            Tailor my resume
           </Link>
           <Link className="btn" href="/dashboard/cover-letter">
             Create cover letter

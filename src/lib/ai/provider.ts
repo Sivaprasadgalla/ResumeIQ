@@ -1,7 +1,11 @@
 import { createGoogleGenerativeAI } from "@ai-sdk/google";
 import type { LanguageModel } from "ai";
 import { getAiRuntimeConfig } from "./config";
-import { getGoogleAnalysisModels, type ResolvedModel } from "./models";
+import {
+  getGoogleAnalysisModels,
+  type AiOperation,
+  type ResolvedModel,
+} from "./models";
 
 export type ResolvedAnalysisModel = {
   model: LanguageModel;
@@ -18,7 +22,7 @@ export function getGoogleAnalysisModel(): ResolvedAnalysisModel {
 }
 
 export function getGoogleAnalysisModelCandidates(
-  operation: "analysis" | "letter",
+  operation: AiOperation,
 ): ResolvedModel[] {
   return getGoogleAnalysisModels(operation);
 }

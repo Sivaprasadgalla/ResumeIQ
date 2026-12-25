@@ -1,10 +1,14 @@
+import { NoOutputGeneratedError } from "ai";
 import { describe, expect, it } from "vitest";
+import { mapAiError } from "@/lib/ai/errors";
+import { overstatesRole } from "@/lib/scoring/claim-terms";
 import { findUnsupportedClaims } from "@/features/letter/claims";
 import { safeFilename } from "@/features/exports/documents";
 import { pdfDefinition } from "@/features/exports/pdf";
 import { ANALYSIS_INSTRUCTIONS } from "@/lib/ai/prompts";
 import {
   addsUnsupportedClaim,
+  findAbsentTerms,
   normalizeForEvidence,
 } from "@/lib/scoring/engine";
 import { retryMessage } from "@/lib/security/operations";
@@ -100,5 +104,52 @@ describe("audit fixes", () => {
     store.setState({ jobDescription: "Engineer" });
     expect(hasUnsavedWork(store.getState())).toBe(true);
     store.getState().resetWorkspace();
+  });
+});
+
+describe("rewrite filter word matching", () => {
+  const line = "Built web pages for clients.";
+  const adds = (source: string, improved: string, gaps: string[] = []) =>
+    addsUnsupportedClaim(
+      line,
+      improved,
+      normalizeForEvidence(`${line} ${source}`),
+      findAbsentTerms(`${line} ${source}`, gaps),
+    );
+  it.each([
+    ["JavaScript", "Built web pages in Java for clients."],
+    ["Won an award in law", "Built web pages on AWS for clients."],
+    ["Google Analytics", "Built web pages in Go for clients."],
+    ["", "Built web pages: Kubernetes, for clients."],
+  ])("does not read a new tool into %s", (source, improved) =>
+    expect(adds(source, improved)).toBe(true),
+  );
+  it.each([
+    ["TypeScript", "Built TypeScript web pages for clients."],
+    ["Node.js", "Built web pages with Node for clients."],
+    ["Dockerized apps", "Built web pages with Docker for clients."],
+    ["API design", "Built web pages and APIs for clients."],
+  ])("accepts a close variant of %s", (source, improved) =>
+    expect(adds(source, improved)).toBe(false),
+  );
+  it("catches an unmet requirement at the start of a line", () => {
+    const improved = "Kubernetes web pages built for clients.";
+    expect(adds("", improved, ["Kubernetes"])).toBe(true);
+    expect(adds("Kubernetes", improved, ["Kubernetes"])).toBe(false);
+  });
+  it("ignores capitalised headings when it looks for job terms", () => {
+    expect(findAbsentTerms(line, [], "ABOUT THE ROLE\nUses GraphQL.")).toEqual([
+      "graphql",
+    ]);
+  });
+  it("keeps help with a task from becoming sole credit", () => {
+    const original = "Helped with migrating pages to React.";
+    expect(overstatesRole(original, "Migrated pages to React.")).toBe(true);
+    expect(overstatesRole(original, "Assisted in moving pages.")).toBe(false);
+  });
+  it("reports missing model output as retryable", () => {
+    expect(mapAiError(new NoOutputGeneratedError()).code).toBe(
+      "invalid_output",
+    );
   });
 });

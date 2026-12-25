@@ -53,6 +53,7 @@ test("clearing results asks before discarding a letter", async ({ page }) => {
 
 test("workspace pages have their own titles", async ({ page }) => {
   for (const [path, title] of [
+    ["tailored-resume", "Tailored resume"],
     ["cover-letter", "Cover letters"],
     ["history", "Analysis history"],
     ["settings", "Settings"],
@@ -87,5 +88,5 @@ test("sidebar icons keep their size beside a scrollbar", async ({ page }) => {
     .evaluateAll((icons) =>
       icons.map((icon) => icon.getBoundingClientRect().width),
     );
-  expect(widths).toEqual(Array(9).fill(18));
+  expect(widths).toEqual(Array(10).fill(18));
 });

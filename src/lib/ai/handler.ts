@@ -175,7 +175,7 @@ export async function handleAnalysisPost(
             freeTier: true,
             structuredOutput: true,
             enabled: true,
-            operations: ["analysis", "letter"],
+            operations: ["analysis"],
             quota: {
               requestsPerMinute: 60,
               requestsPerDay: 1000,

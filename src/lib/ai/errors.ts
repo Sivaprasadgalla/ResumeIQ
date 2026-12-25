@@ -5,6 +5,7 @@ import {
   LoadAPIKeyError,
   NoContentGeneratedError,
   NoObjectGeneratedError,
+  NoOutputGeneratedError,
   NoSuchModelError,
   RetryError,
   StreamProviderError,
@@ -182,6 +183,7 @@ export function mapAiError(
 
   if (
     NoObjectGeneratedError.isInstance(error) ||
+    NoOutputGeneratedError.isInstance(error) ||
     TypeValidationError.isInstance(error) ||
     JSONParseError.isInstance(error) ||
     NoContentGeneratedError.isInstance(error) ||
