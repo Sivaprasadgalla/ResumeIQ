@@ -371,6 +371,26 @@ describe("tailored resume review", () => {
       ),
     ).toEqual([]);
   });
+  it("checks every item of a list without a label", () => {
+    const skills =
+      "JavaScript, TypeScript, React, Node.js, Express, PostgreSQL, Docker, Git, Jest";
+    const grouped =
+      "Core: React, TypeScript, JavaScript, Node.js, Express\nData: PostgreSQL, Docker, Git\nTesting: Jest";
+    expect(findOmittedLines(skills, grouped)).toEqual([]);
+    expect(findOmittedLines(skills, grouped.replace("Docker, ", ""))).toEqual([
+      skills,
+    ]);
+    const languages = "English, Hindi, Marathi";
+    expect(findOmittedLines(languages, "English\nHindi\nMarathi")).toEqual([]);
+    expect(findOmittedLines(languages, "English")).toEqual([languages]);
+    // A reworded job line or sentence still needs only most of its words.
+    expect(
+      findOmittedLines(
+        "Frontend Developer, Leeds, UK",
+        "Frontend Developer, Leeds",
+      ),
+    ).toEqual([]);
+  });
   it("lists original lines the new resume leaves out", () => {
     const text = resumeText(resume);
     // The sample output drops JavaScript, Next.js and Git from this list.
