@@ -46,9 +46,19 @@ const IGNORED_LINE =
   /\[(?:email|phone)\]|linkedin\.com|github\.com|^page \d+|^(?:website|portfolio|site|blog)\s*:/i;
 const LABELLED_LIST = /^[\p{L}\s&/-]{2,40}:\s*(?=.*,)/u;
 
+/** Items of a plain list such as "React, Jest, Git", or none for a sentence. */
+function listItems(line: string): string[] {
+  const items = line.split(",").map((item) => item.trim());
+  return items.length >= 3 &&
+    items.every((item) => item && item.split(/\s+/).length <= 3)
+    ? items
+    : [];
+}
+
 /**
  * Original lines the new resume leaves out. A sentence needs one new line that
- * covers most of it. A list such as "Tools: Jest, PHP" needs every item.
+ * covers most of it. A list such as "Tools: Jest, PHP" needs every item, which
+ * the new resume can spread over several groups.
  */
 export function findOmittedLines(source: string, text: string): string[] {
   const tokens = new Set(skillTokens(text));
@@ -56,10 +66,16 @@ export function findOmittedLines(source: string, text: string): string[] {
   return resumeLines(redactContacts(source).normalize("NFKC")).filter(
     (line) => {
       if (IGNORED_LINE.test(line)) return false;
-      if (LABELLED_LIST.test(line))
-        return skillTokens(line.replace(LABELLED_LIST, "")).some(
-          (token) => !tokens.has(token),
+      const labelled = LABELLED_LIST.test(line);
+      const items = listItems(line);
+      if (labelled || items.length) {
+        const complete = skillTokens(line.replace(LABELLED_LIST, "")).every(
+          (token) => tokens.has(token),
         );
+        if (complete) return false;
+        // Three short parts can also be a job line: "Developer, Leeds, UK".
+        if (labelled || items.length > 3) return true;
+      }
       return (
         wordStems(line).filter((stem) => stem.length >= 3).length >= 3 &&
         !blocks.some((block) => sharedWords(line, block) >= 0.5)
