@@ -1,6 +1,7 @@
 import { redactContacts } from "@/lib/pdf/text";
 import { resumeLines, sharedWords, wordStems } from "@/lib/resume/verify";
 import { normalizeForEvidence, skillTokens } from "@/lib/scoring/engine";
+import { findNames, findTerms } from "@/lib/scoring/job-terms";
 import type { EvaluatedRequirement } from "@/schemas/analysis";
 import type { TailoredResume } from "@/schemas/tailored-resume";
 
@@ -74,6 +75,22 @@ export function findJobTerms(
 ) {
   const tokens = new Set(skillTokens(text));
   const stems = new Set(wordStems(text));
+  const known = findNames(text);
+  const includes = (token: string) =>
+    tokens.has(token) || wordStems(token).every((stem) => stems.has(stem));
+  /** Known names may be spelled differently; other words must all appear. */
+  const nameKnown = (part: string) => {
+    const found = findTerms(part);
+    const rest = found.reduceRight(
+      (value, { start, end }) => value.slice(0, start) + " " + value.slice(end),
+      part,
+    );
+    return (
+      found.length > 0 &&
+      found.every(({ name }) => known.has(name)) &&
+      skillTokens(rest).every(includes)
+    );
+  };
   const present: string[] = [];
   const missing: string[] = [];
   for (const { category, name, evidence } of requirements) {
@@ -85,14 +102,7 @@ export function findJobTerms(
       qualified ||
       name.split(/\s+or\s+|\s*[,/]\s*(?=\p{L}{2})/iu).some((part) => {
         const wanted = skillTokens(part);
-        return (
-          wanted.length > 0 &&
-          wanted.every(
-            (token) =>
-              tokens.has(token) ||
-              wordStems(token).every((stem) => stems.has(stem)),
-          )
-        );
+        return nameKnown(part) || (wanted.length > 0 && wanted.every(includes));
       });
     (named ? present : missing).push(name);
   }

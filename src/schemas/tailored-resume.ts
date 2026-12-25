@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { analysisRequestSchema } from "./analysis";
 
-export const TAILOR_PROMPT_VERSION = "1.1";
+export const TAILOR_PROMPT_VERSION = "1.2";
 export const MAX_NOTES_CHARS = 1500;
 
 /** Conventional headings, which applicant tracking systems recognise. */

@@ -3,6 +3,9 @@
 ## Unreleased
 
 - Added a tailored resume: a version of the uploaded resume reworded for the job, checked against the original, editable, and downloadable as Word, PDF or TXT.
+- Fixed the tailored resume adding qualities from the job, such as "responsive", that the resume does not state.
+- Rewrites that turn building or doing something into designing or managing it are now removed.
+- Fixed "REST APIs" and "Automated testing" being listed as missing when the resume words them differently.
 - Fixed the rewrite and letter checks accepting tools the resume does not name, such as "Java" for "JavaScript" or "AWS" for "award".
 - Rewrites that turn help with a task into sole credit are now removed.
 - Counted known job requirements the model skips, and treated "A or B" as one requirement, so match scores are no longer too high.

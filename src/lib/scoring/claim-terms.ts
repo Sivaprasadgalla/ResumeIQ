@@ -40,9 +40,19 @@ export function findNumbers(text: string): { shown: string; value: string }[] {
 const SHARED_WORK =
   /\b(?:help|assist|contribut|participat|involved|supported|exposure|familiar|basic|learning|took part|part of|collaborat|partner|worked with|aided)/i;
 
-/** Whether a rewrite turns help with a task into sole credit for it. */
+// Building something does not show who designed, managed or owned it.
+const OWNERSHIP =
+  /\b(?:manag(?:ed?|es|ing)|design(?:ed|ing)|direct(?:ed|ing)|head(?:ed|ing)|own(?:ed|ing))\b/gi;
+
+/** Whether a rewrite claims more of a task than the original line does. */
 export function overstatesRole(original: string, improved: string) {
-  return SHARED_WORK.test(original) && !SHARED_WORK.test(improved);
+  if (SHARED_WORK.test(original) && !SHARED_WORK.test(improved)) return true;
+  const line = original.toLowerCase();
+  return (improved.match(OWNERSHIP) ?? []).some(
+    // "Designs" and "design of" support "designed".
+    (verb) =>
+      !line.includes(verb.toLowerCase().replace(/(?:ed|es|ing|e)$/, "")),
+  );
 }
 
 /** Seniority and self-assessment. */
