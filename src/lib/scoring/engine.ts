@@ -292,8 +292,24 @@ export function addsUnsupportedClaim(
 }
 
 /**
+ * Describing words, such as "responsive", "scalable" and "customer-facing".
+ * Copied from a job into a rewrite, they claim something the resume may not say.
+ */
+const DESCRIPTIONS =
+  /(?<![\p{L}\p{N}-])(?:\p{L}+(?:-\p{L}+)+|\p{L}{3,}(?:ive|able|ible|less|ful)|dynamic|modern|secure)(?![\p{L}\p{N}-])/giu;
+
+/** Whether the source has a describing word, a close form or a spaced form. */
+function describes(source: string, term: string) {
+  // "Scalability" supports "scalable", and "full stack" supports "full-stack".
+  const stem = term.replace(/(?<=[ai]b)le$/, "");
+  return [stem, stem.replace(/-/g, " ")].some((form) =>
+    (" " + source).includes(" " + form),
+  );
+}
+
+/**
  * Lists specific terms from the job and its unmet requirements that the resume
- * does not contain, such as tools, acronyms and one-word skills.
+ * does not contain, such as tools, acronyms, one-word skills and descriptions.
  */
 export function findAbsentTerms(
   sourceText: string,
@@ -322,7 +338,10 @@ export function findAbsentTerms(
       ];
     }),
   ].map((term) => normalizeForEvidence(term).replace(/[./-]+$/, ""));
-  return [...new Set(candidates)].filter(
+  const descriptions = words(jobText, DESCRIPTIONS)
+    .map(normalizeForEvidence)
+    .filter((term) => !describes(source, term));
+  return [...new Set([...candidates, ...descriptions])].filter(
     (term) =>
       term.length > 1 &&
       !mentionsName(source, term) &&

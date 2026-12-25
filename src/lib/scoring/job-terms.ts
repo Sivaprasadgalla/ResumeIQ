@@ -73,7 +73,8 @@ export function findTerms(line: string): Found[] {
     return !exact || text === exact || text === text.toUpperCase();
   });
 }
-const names = (value: string) =>
+/** Known names in a text, so "REST services" also counts as "REST APIs". */
+export const findNames = (value: string) =>
   new Set(
     value
       .split("\n")
@@ -156,18 +157,18 @@ export function completeRequirements(
   job: string,
   resume: string,
 ): EvaluatedRequirement[] {
-  const inResume = names(resume);
+  const inResume = findNames(resume);
   const evidenceFor = (name: string) =>
     resume
       .split("\n")
-      .find((line) => names(line).has(name))
+      .find((line) => findNames(line).has(name))
       ?.replace(/^[\s•●*-]+/, "")
       .trim()
       .slice(0, 500) ?? null;
   // The model files the same practice under different categories from run to
   // run. Experience has few entries, so one of them could move the score a lot.
   let list = requirements.map((item) => {
-    const found = [...names(item.name)];
+    const found = [...findNames(item.name)];
     return item.category === "experience" &&
       found.length > 0 &&
       found.every((name) => PRACTICE_NAMES.has(name))
@@ -191,7 +192,7 @@ export function completeRequirements(
           item.category === "skills" ||
           item.category === "keywords",
       )
-      .map((item) => ({ item, found: names(item.name) }));
+      .map((item) => ({ item, found: findNames(item.name) }));
     const parts = entries
       .filter(
         ({ found }) =>

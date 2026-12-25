@@ -39,9 +39,19 @@ A run with the owner's own resume and a sample job description found problems th
 - Fixed: a matched degree was listed as a missing job term.
 - Tailoring runs at temperature 0.5, and each bullet names the job requirement it supports. The free Flash Lite models still copy most bullets that already read well. In five calls with nearly the same final prompt, each reworded one work bullet, plus the summary and the order. Two larger free models returned 503 when tried, so they were not compared.
 
+### First run on the hosted app
+
+A run on the live site with an invented resume worked from upload to downloads and found two wording problems.
+
+- Fixed: "Responsible for the checkout page" became "Built responsive user interfaces", with "responsive" taken from the job. Describing words from the job, such as "responsive", "scalable" and "customer-facing", now count as claims. A bullet that adds one the resume does not contain returns to the original wording, and a summary sentence is removed. One example in the prompt added "customer-facing" from the job, so it was corrected (tailoring prompt 1.2).
+- Fixed: "REST APIs" and "Automated testing" were listed as missing although the resume said "REST services" and "unit tests". The list now uses the same alternative spellings as the scoring.
+- Fixed: two local runs after that change turned "Built" into "Designed" and "Did weekly releases" into "Managed". A rewrite that claims design, management or ownership the line does not state now returns to the original. This also applies to the optimizer.
+- Fixed: a browser test expected an empty results page after a refresh, although the app restores the saved report. It passed only when it looked before the report loaded.
+- Limit: describing words are recognised by their ending or a hyphen, plus "dynamic", "modern" and "secure". Others can still pass. The check covers the whole resume, so a quality stated for one job can be moved to another. The optimizer's rewrites do not check describing words yet.
+
 ### Verification
 
-Lint, typecheck, unit tests, the Redis integration, the production build and all Playwright tests passed locally on Node 24. Live Gemini runs with one invented resume returned correct employers and dates after the PDF fix, ignored an instruction hidden in the job description, and named GraphQL only when it was added as a fact. One synthetic resume is a small sample. No real tracking system was tested, and the hosted app has not been deployed or checked.
+Lint, typecheck, unit tests, the Redis integration, the production build and all Playwright tests passed locally on Node 24. Live Gemini runs with one invented resume returned correct employers and dates after the PDF fix, ignored an instruction hidden in the job description, and named GraphQL only when it was added as a fact. One synthetic resume is a small sample. No real tracking system was tested.
 
 ## Missing rewrite suggestions · 24 December 2026
 

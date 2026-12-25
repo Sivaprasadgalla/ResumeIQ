@@ -123,6 +123,88 @@ describe("tailored resume checks", () => {
       "40",
     );
   });
+  describe("describing words from the job", () => {
+    const job =
+      "Build responsive, customer-facing and scalable web apps as a full-stack developer.";
+    const check = (source: string, text: string, summary = "") => {
+      const output = structuredClone(MODEL_RESUME);
+      output.summary = summary;
+      output.sections = [
+        {
+          kind: "projects",
+          entries: [
+            {
+              title: "",
+              organization: null,
+              location: null,
+              dates: null,
+              bullets: [{ text, match: null, lines: [1] }],
+            },
+          ],
+        },
+      ];
+      const { resume, review } = verifyTailoredResume(
+        output,
+        source.split("\n"),
+        [],
+        job,
+      );
+      return { line: resume.sections[0].entries[0].bullets[0], resume, review };
+    };
+    const checkout =
+      "Responsible for the checkout page of the online shop, written in React.";
+
+    it.each([
+      "Built responsive user interfaces for the online shop checkout page in React.",
+      "Built the customer-facing checkout page of the online shop in React.",
+      "Built a scalable checkout page for the online shop in React.",
+    ])("restores the original for %j", (text) => {
+      const { line, review } = check(checkout, text);
+      expect(line).toBe(checkout);
+      expect(review.restored).toBe(1);
+    });
+    it.each([
+      ["Built REST services in Node.js.", "Designed REST services in Node.js."],
+      ["Did weekly releases with the team.", "Managed weekly team releases."],
+    ])("restores the original when %j becomes %j", (source, text) => {
+      expect(check(source, text).line).toBe(source);
+    });
+    it("keeps ownership the resume states", () => {
+      const text = "Designed and built the hotel booking site.";
+      expect(
+        check("Did design and build of hotel booking site.", text).line,
+      ).toBe(text);
+    });
+    it("keeps a rewrite that adds no quality", () => {
+      const text = "Built the checkout page of the online shop in React.";
+      expect(check(checkout, text).line).toBe(text);
+    });
+    it.each([
+      [
+        "Made a booking website for a hotel with responsive UI.",
+        "Developed a responsive booking website for a hotel.",
+      ],
+      [
+        "Worked on scalability of the hotel booking website.",
+        "Built a scalable hotel booking website.",
+      ],
+      [
+        "Full Stack work on the hotel booking website.",
+        "Delivered full-stack work on the hotel booking website.",
+      ],
+    ])("keeps a quality the resume states: %j", (source, text) => {
+      expect(check(source, text).line).toBe(text);
+    });
+    it("removes it from the summary", () => {
+      const { resume, review } = check(
+        checkout,
+        "Built the checkout page of the online shop in React.",
+        "Built the online shop checkout. Builds responsive pages in React.",
+      );
+      expect(resume.summary).toBe("Built the online shop checkout.");
+      expect(review.removed).toContain("Builds responsive pages in React.");
+    });
+  });
   it("accepts a missing skill once the applicant states it", () => {
     const noted = verify(MODEL_RESUME, "Used GraphQL at Example Studio.");
     expect(noted.resume.skills[0]).toContain("GraphQL");
@@ -331,6 +413,38 @@ describe("tailored resume review", () => {
       present: ["React", "Jest or Playwright", "Bachelor's degree"],
       missing: ["Java", "GraphQL"],
     });
+  });
+  it("finds job terms the resume spells differently", () => {
+    const terms = (names: string[], text: string) =>
+      findJobTerms(
+        names.map((name) => ({
+          id: name,
+          name,
+          category: "skills" as const,
+          priority: "required" as const,
+          status: "matched" as const,
+          evidence: null,
+          reason: "x",
+          evidenceVerified: true,
+        })),
+        text,
+      );
+    expect(
+      terms(
+        ["REST APIs", "Automated testing", "Testing with Playwright", "Redis"],
+        "Built REST services in Node.js.\nWrote unit tests with Jest.",
+      ),
+    ).toEqual({
+      present: ["REST APIs", "Automated testing"],
+      missing: ["Testing with Playwright", "Redis"],
+    });
+    // Other words in the requirement still have to appear.
+    expect(
+      terms(["React accessibility audits"], "Used React.").missing,
+    ).toEqual(["React accessibility audits"]);
+    expect(terms(["REST APIs"], "Had a rest day.").missing).toEqual([
+      "REST APIs",
+    ]);
   });
   it("points out missing contact details and dates", () => {
     expect(findResumeIssues(resume, resumeText(resume))).toEqual([

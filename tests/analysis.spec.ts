@@ -6,6 +6,7 @@ import { openUpload } from "./fixtures/upload";
 const analysisEndpoint = "/api/v1/analysis";
 test("analysis redirects to results, powers skills/optimizer/workspace, and passes accessibility", async ({
   page,
+  browser,
 }) => {
   await mkdir("docs/screenshots", { recursive: true });
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -116,23 +117,33 @@ test("analysis redirects to results, powers skills/optimizer/workspace, and pass
     .analyze();
   expect(optAxe.violations).toEqual([]);
 
-  // Refresh clears in-memory state and renders safe empty recovery state.
+  // A refresh clears review marks but brings back the saved report.
   await page.reload();
+  await expect(page.getByText("0 of 2 reviewed")).toBeVisible();
+  await page.goto("/dashboard/results");
   await expect(
-    page.getByRole("heading", {
+    page.getByRole("heading", { name: "Senior Product Designer", level: 1 }),
+  ).toBeVisible();
+
+  // A browser with no saved report shows the empty state.
+  const empty = await (await browser.newContext()).newPage();
+  await empty.setViewportSize({ width: 1440, height: 900 });
+  await empty.goto("/dashboard/optimizer");
+  await expect(
+    empty.getByRole("heading", {
       name: "No optimization suggestions available",
     }),
   ).toBeVisible();
-
-  await page.goto("/dashboard/results");
+  await empty.goto("/dashboard/results");
   await expect(
-    page.getByRole("heading", { name: "No active analysis in this tab" }),
+    empty.getByRole("heading", { name: "No active analysis in this tab" }),
   ).toBeVisible();
-  await page.screenshot({
+  await empty.screenshot({
     path: "docs/screenshots/results-empty-1440.png",
     fullPage: true,
     animations: "disabled",
   });
+  await empty.context().close();
 });
 
 test("supports dark mode, palettes, responsive viewports, and mobile screenshots", async ({
