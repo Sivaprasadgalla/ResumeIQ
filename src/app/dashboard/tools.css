@@ -108,3 +108,57 @@
     min-height: 15rem;
   }
 }
+.resume-section,
+.resume-review {
+  display: grid;
+  gap: 0.8rem;
+  border-top: 1px solid var(--line);
+  padding-top: 1rem;
+  min-width: 0;
+}
+.resume-section h3,
+.resume-review h3 {
+  font-size: 1rem;
+  font-weight: 600;
+}
+.resume-entry {
+  display: grid;
+  gap: 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 0.65rem;
+  padding: 0.9rem;
+  min-width: 0;
+}
+.resume-section .actions {
+  justify-content: flex-start;
+}
+.resume-review summary {
+  cursor: pointer;
+  font-weight: 550;
+  min-height: 44px;
+  display: list-item;
+  padding-block: 0.6rem;
+}
+.review-items {
+  list-style: disc;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.35rem;
+  overflow-wrap: anywhere;
+}
+.review-changes li {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.7rem 0;
+  border-top: 1px solid var(--line);
+}
+.tool-card.resume-fields textarea,
+.tool-card .resume-notes {
+  height: auto;
+  field-sizing: content;
+  min-height: 4.5rem;
+  max-height: 24rem;
+}
+.resume-review .req-badges {
+  margin-top: 0.5rem;
+}

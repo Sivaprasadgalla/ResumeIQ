@@ -73,13 +73,19 @@ test("all workspace and public routes across viewport sizes", async ({
     settings: "/dashboard/settings",
     history: "/dashboard/history",
     "empty-letter": "/dashboard/cover-letter",
+    "empty-tailored": "/dashboard/tailored-resume",
   })) {
     await page.goto(path);
     await inspect(
       name,
-      ["landing", "privacy", "settings", "history", "empty-letter"].includes(
-        name,
-      ),
+      [
+        "landing",
+        "privacy",
+        "settings",
+        "history",
+        "empty-letter",
+        "empty-tailored",
+      ].includes(name),
     );
   }
   await page.goto("/dashboard/history");

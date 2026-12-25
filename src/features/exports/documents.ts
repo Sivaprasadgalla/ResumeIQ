@@ -1,7 +1,7 @@
 import type { AnalysisReport } from "@/schemas/analysis";
 export function safeFilename(
   title: string,
-  ext: "txt" | "pdf",
+  ext: "txt" | "pdf" | "docx",
   prefix = "ResumeIQ-",
 ) {
   const stem = title
@@ -11,16 +11,20 @@ export function safeFilename(
     .slice(0, 80);
   return prefix + (stem || "document") + "." + ext;
 }
-/** Employers may see a letter, so its file carries no product name. */
-export function downloadLetterText(value: string, title: string) {
-  const url = URL.createObjectURL(
-    new Blob([value], { type: "text/plain;charset=utf-8" }),
-  );
+export function downloadBlob(blob: Blob, filename: string) {
+  const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
-  link.download = safeFilename("Cover-letter-" + title, "txt", "");
+  link.download = filename;
   link.href = url;
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+/** Employers may see a letter, so its file carries no product name. */
+export function downloadLetterText(value: string, title: string) {
+  downloadBlob(
+    new Blob([value], { type: "text/plain;charset=utf-8" }),
+    safeFilename("Cover-letter-" + title, "txt", ""),
+  );
 }
 type Section = { heading: string; lines: string[] };
 export type ExportDocument = {

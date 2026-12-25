@@ -10,20 +10,20 @@ The provider publishes model-specific pricing and project-specific rate limits. 
 
 ## Admission and operational data
 
-| Policy                        | PDF               | Analysis and letters                                         |
+| Policy                        | PDF               | Analysis, tailoring and letters                              |
 | ----------------------------- | ----------------- | ------------------------------------------------------------ |
 | Per-client burst / hourly     | 6/min and 12/hour | 2/min and 3/hour for each operation                          |
 | Global rolling 24-hour budget | 100 by default    | Shared, explicitly configured, zero with blank configuration |
 | Concurrent operations         | 3                 | 2 shared                                                     |
 | Lease duration                | 35 seconds        | 105 seconds                                                  |
 | Provider retries              | N/A               | 0 automatic retries                                          |
-| Output ceiling                | 30,000 characters | 4,096 analysis tokens or 1,800 letter tokens                 |
+| Output ceiling                | 30,000 characters | 8,192 analysis, 8,192 tailoring or 1,800 letter tokens                 |
 
 The hourly, daily, input and output caps and cooldown TTL can be reduced using the example environment. The AI daily setting accepts at most 1,000 and must remain below the verified project allowance. The default model registry uses 80% of each configured model quota. Atomic Redis counters enforce per-model daily requests, minute requests and estimated tokens in addition to the shared application budget. Each model window starts with its first request and later requests do not extend it. When a model's own limit refuses a request, the shared budget entry is returned and the caller's limits are charged only once. A rolling UTC window is an application safeguard and does not claim to reproduce the provider's reset boundary. Failures and cancelled calls consume quota. Owner-checked release stops an old request from deleting its successor's lock. A rate-limit timeout, malformed reply or Redis failure denies admission.
 
 Vercel's platform-specific forwarding header is interpreted only when the Vercel environment flag is present. Only a valid single IP is used. Other hosts and missing addresses share one conservative bucket. A keyed digest replaces raw network identifiers in Redis. Network sharing can throttle unrelated users, and anonymous identities can change. Rate limits do not replace host-level traffic and memory protection. [Vercel request headers](https://vercel.com/docs/headers/request-headers)
 
-Cooldown entries contain an expiry timestamp and a TTL, default cap 300 seconds. Keys incorporate operation, model, prompt, scoring and schema versions. Malformed or expired entries are invalidated. Redis also stores digest keys, quota timestamps and random lease owners. The app never caches completed analyses or letters. Structured application logs contain a random request ID, operation, status, duration, optional error code and, for analyses, how many rewrites were offered and removed. Hosting and provider retention require separate review.
+Cooldown entries contain an expiry timestamp and a TTL, default cap 300 seconds. Keys incorporate operation, model, prompt, scoring and schema versions. Malformed or expired entries are invalidated. Redis also stores digest keys, quota timestamps and random lease owners. The app never caches completed analyses, tailored resumes or letters. Structured application logs contain a random request ID, operation, status, duration, optional error code and, for analyses, how many rewrites were offered and removed. Hosting and provider retention require separate review.
 
 ## Findings
 
@@ -40,7 +40,7 @@ Cooldown entries contain an expiry timestamp and a TTL, default cap 300 seconds.
 | Low      | Dependencies         | Checked runtime and development dependencies against the registry. No advisories reported in this review. ESLint 9 is deprecated and needs a planned compatibility upgrade.                                                                         | Reviewed                                                                                                              |
 | Low      | Deployment           | HTTPS-only HSTS is configured for Vercel production. Host limits, retention, worker trace, secure origin and actual headers require hosted checks.                                                                                                  | Release gate                                                                                                          |
 
-The app does not follow URLs from documents or offer model tools. The PDF worker disables evaluation, font faces and WASM. Worker output is consumed without logging document text. Best-effort redaction covers email addresses and common international, Indian and North American phone formats. It leaves names, addresses and profile links and is not anonymization. Rewrites that add numbers, named terms or listed outcome phrases absent from the source are removed. This filter is conservative and cannot prove a rewrite or letter is accurate. IndexedDB uses browser-profile access controls without application-level encryption. Browser downloads and clipboard copies can outlive deletion from the workspace.
+The app does not follow URLs from documents or offer model tools. The PDF worker disables evaluation, font faces and WASM. Worker output is consumed without logging document text. Best-effort redaction covers email addresses and common international, Indian and North American phone formats. It leaves names, addresses and profile links and is not anonymization. Rewrites that add numbers, named terms or listed outcome phrases absent from the source are removed. Tailored resumes pass the same filter, and unsupported skills and facts are removed. This filter is conservative and cannot prove a rewrite, resume or letter is accurate. IndexedDB uses browser-profile access controls without application-level encryption. Browser downloads and clipboard copies can outlive deletion from the workspace.
 
 ## Local verification
 

@@ -14,6 +14,7 @@ Geist, Tailwind, shadcn/ui, Lucide, Recharts, next-themes. Light canvas #f1f2f4,
 - /dashboard/results: job title, score, breakdown, strengths, gaps, evidence and next actions; skeletons and streaming sections.
 - /dashboard/skills: matched, partial, not evidenced tabs; priority, requirement, supporting quote and actionable learning suggestion.
 - /dashboard/optimizer: original/improved bullet pairs, explanation, copy button; no fabricated claims.
+- /dashboard/tailored-resume: optional facts, consent, review checks, editable sections, Word/PDF/TXT downloads.
 - /dashboard/cover-letter: tone selector, generate, editable streamed draft, copy.
 - /dashboard/history: automatic local reports, open/delete/clear; empty state.
 - /dashboard/settings: theme, palette and clear data.

@@ -52,8 +52,9 @@ for (const [key, max] of Object.entries({
   PDF_HOURLY_LIMIT: 200,
   COOLDOWN_TTL_SECONDS: 3600,
   AI_BODY_LIMIT_BYTES: 65536,
-  ANALYSIS_OUTPUT_TOKENS: 4096,
+  ANALYSIS_OUTPUT_TOKENS: 8192,
   LETTER_OUTPUT_TOKENS: 1800,
+  TAILOR_OUTPUT_TOKENS: 8192,
 })) {
   if (!env[key] && key === "DAILY_AI_REQUEST_LIMIT") {
     issues.push(key + " is required.");

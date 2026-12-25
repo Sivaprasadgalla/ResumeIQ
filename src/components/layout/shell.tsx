@@ -8,6 +8,7 @@ import {
   ChevronRight,
   FilePlus2,
   FileText,
+  FileUser,
   History,
   LayoutDashboard,
   Menu,
@@ -34,6 +35,11 @@ const navigation = [
     icon: ChartNoAxesColumn,
   },
   { label: "Resume optimizer", href: "/dashboard/optimizer", icon: PenLine },
+  {
+    label: "Tailored resume",
+    href: "/dashboard/tailored-resume",
+    icon: FileUser,
+  },
   { label: "Cover letters", href: "/dashboard/cover-letter", icon: FileText },
   { label: "Analysis history", href: "/dashboard/history", icon: History },
   { label: "Settings", href: "/dashboard/settings", icon: Settings2 },
@@ -76,7 +82,7 @@ function Sidebar({
                   if (
                     hasUnsavedWork(useWorkspaceStore.getState()) &&
                     !confirm(
-                      "Start a new analysis? This clears the current resume, job description and cover letter. Saved reports stay in Analysis history.",
+                      "Start a new analysis? This clears the current resume, job description, tailored resume and cover letter. Saved reports stay in Analysis history.",
                     )
                   ) {
                     event.preventDefault();

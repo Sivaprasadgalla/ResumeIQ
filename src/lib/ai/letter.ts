@@ -1,7 +1,5 @@
 import {
   enforceOrigin,
-  GuardError,
-  reserve,
   retryHeaders,
   logOperation,
 } from "@/lib/security/operations";
@@ -14,10 +12,9 @@ import {
   letterRequest,
   letterResponse,
 } from "@/schemas/letter";
-import { getGoogleAnalysisModelCandidates } from "./provider";
-import { maxModelAttempts, type ResolvedModel } from "./models";
 import { AnalysisError, mapAiError } from "./errors";
 import { readJsonBody } from "./handler";
+import { runWithFallback } from "./run-with-fallback";
 import { isLiveAiEnabled, configuredLimit, thinkingOptions } from "./config";
 
 const instructions =
@@ -82,51 +79,13 @@ export async function handleLetter(request: Request, model?: LanguageModel) {
         "Live letter generation is disabled in this environment.",
       );
     request.signal.throwIfAborted();
-    const candidates: ResolvedModel[] = model
-      ? [
-          {
-            id: "mock-letter-model",
-            displayName: "Test model",
-            priority: 0,
-            freeTier: true,
-            structuredOutput: true,
-            enabled: true,
-            operations: ["analysis", "letter"],
-            quota: {
-              requestsPerMinute: 60,
-              requestsPerDay: 1000,
-              tokensPerMinute: 1000000,
-              utilization: 1,
-            },
-            model,
-          },
-        ]
-      : getGoogleAnalysisModelCandidates("letter");
-    if (!candidates.length)
-      throw new AnalysisError(
-        503,
-        "unsupported_model",
-        "Letter generation is unavailable with the current configuration.",
-        false,
-      );
-    let output: z.infer<typeof letterResponse> | undefined;
-    let lastError: AnalysisError | undefined;
-    let clientAdmissionApplied = false;
-    const attempts = candidates.slice(0, maxModelAttempts());
-    for (const candidate of attempts) {
-      let release: (() => Promise<void>) | undefined;
-      try {
-        release = model
-          ? async () => {}
-          : await reserve(
-              request,
-              "letter",
-              JSON.stringify(input.data),
-              candidate.id,
-              candidate.quota,
-              clientAdmissionApplied,
-            );
-        clientAdmissionApplied = true;
+    const output = await runWithFallback({
+      request,
+      operation: "letter",
+      payload: JSON.stringify(input.data),
+      model,
+      label: "Letter generation",
+      run: async (candidate) => {
         const result = await generateText({
           model: candidate.model,
           instructions,
@@ -138,50 +97,19 @@ export async function handleLetter(request: Request, model?: LanguageModel) {
           abortSignal: request.signal,
           providerOptions: thinkingOptions(candidate.id),
         });
-        const parsedOutput = letterResponse.safeParse({
+        const parsed = letterResponse.safeParse({
           letter: composeLetter(result.output, input.data.resumeText),
         });
-        if (!parsedOutput.success)
+        if (!parsed.success)
           throw new AnalysisError(
             502,
             "invalid_output",
             "The service returned an incomplete draft. Try again.",
             true,
           );
-        output = parsedOutput.data;
-        break;
-      } catch (error) {
-        const mapped = mapAiError(error, request.signal);
-        lastError = mapped;
-        // The caller's limits were already charged when only the model refused.
-        if (mapped instanceof GuardError && mapped.scope === "model")
-          clientAdmissionApplied = true;
-        if (
-          !(
-            mapped.code === "quota_exceeded" ||
-            mapped.code === "rate_limited" ||
-            mapped.code === "provider_unavailable" ||
-            mapped.code === "unsupported_model" ||
-            mapped.code === "invalid_output"
-          ) ||
-          (mapped as AnalysisError & { scope?: string }).scope === "global" ||
-          candidate === attempts.at(-1)
-        )
-          throw mapped;
-      } finally {
-        await release?.();
-      }
-    }
-    if (!output)
-      throw (
-        lastError ??
-        new AnalysisError(
-          503,
-          "provider_unavailable",
-          "Letter generation could not be completed.",
-          true,
-        )
-      );
+        return parsed.data;
+      },
+    });
     logOperation("letter", started, 200);
     return Response.json(output, {
       headers: { "Cache-Control": "no-store" },

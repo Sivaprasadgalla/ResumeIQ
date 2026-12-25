@@ -1,20 +1,27 @@
 declare module "pdfmake/build/pdfmake" {
-  interface PdfText {
-    text: string;
+  export interface PdfNode {
+    text?: string;
+    ul?: string[];
     fontSize?: number;
     bold?: boolean;
     color?: string;
     margin?: number[];
     alignment?: string;
+    headlineLevel?: number;
     preserveLeadingSpaces?: boolean;
     preserveTrailingSpaces?: boolean;
   }
-  interface DocumentDefinition {
+  export interface DocumentDefinition {
     pageSize: "A4";
     pageMargins: number[];
+    info?: { title: string };
     defaultStyle: { fontSize: number; lineHeight: number; color: string };
-    content: PdfText[];
-    footer: (page: number, total: number) => PdfText;
+    content: PdfNode[];
+    footer?: (page: number, total: number) => PdfNode;
+    pageBreakBefore?: (
+      node: PdfNode,
+      page: { getFollowingNodesOnPage: () => PdfNode[] },
+    ) => boolean;
   }
   const pdf: {
     addVirtualFileSystem: (fonts: Record<string, string>) => void;

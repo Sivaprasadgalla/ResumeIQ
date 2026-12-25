@@ -80,6 +80,9 @@ export function OptimizerView() {
           <Link className="btn" href="/dashboard/skills">
             Skill insights
           </Link>
+          <Link className="btn" href="/dashboard/tailored-resume">
+            Tailor my resume
+          </Link>
         </div>
       </PageHeader>
 

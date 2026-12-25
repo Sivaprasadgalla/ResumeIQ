@@ -274,3 +274,41 @@ test("drag-and-drop extracts text and replacement supersedes in-flight uploads",
   await expect(page.getByText(/Text extracted · 2 pages/)).toBeVisible();
   await expect(page.locator("#pdf-error")).toHaveCount(0);
 });
+
+test("right-aligned dates stay with their job", async ({ request }) => {
+  const response = await request.post("/api/v1/resume/parse", {
+    multipart: {
+      file: {
+        name: "side-dates.pdf",
+        mimeType: "application/pdf",
+        buffer: fixture("side-dates"),
+      },
+    },
+  });
+  expect(response.status()).toBe(200);
+  const { text } = await response.json();
+  expect(text).toContain(
+    "Software Developer, Contoso Retail Example Mar 2023 – Present",
+  );
+  expect(text).toContain(
+    "Junior Developer, Fabrikam Logistics Example Jul 2020 – Feb 2023",
+  );
+  expect(text.startsWith("Riya Example")).toBe(true);
+});
+
+test("joined letters do not split words", async ({ request }) => {
+  const response = await request.post("/api/v1/resume/parse", {
+    multipart: {
+      file: {
+        name: "joined-letters.pdf",
+        mimeType: "application/pdf",
+        buffer: fixture("joined-letters"),
+      },
+    },
+  });
+  expect(response.status()).toBe(200);
+  const { text } = await response.json();
+  expect(text).toContain("Northfield Retail Example - Developer");
+  expect(text).toContain("Improved the checkout flow by 30%.");
+  expect(text).toContain("Skills React and Node.js");
+});

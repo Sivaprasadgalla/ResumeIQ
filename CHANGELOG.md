@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Added a tailored resume: a version of the uploaded resume reworded for the job, checked against the original, editable, and downloadable as Word, PDF or TXT.
+- Fixed the rewrite and letter checks accepting tools the resume does not name, such as "Java" for "JavaScript" or "AWS" for "award".
+- Rewrites that turn help with a task into sole credit are now removed.
+- Counted known job requirements the model skips, and treated "A or B" as one requirement, so match scores are no longer too high.
+- Fixed skills being marked as missing when the model misquoted a resume that names them.
+- Fixed words split at joined letters such as "fi" in some PDFs.
+- Kept right-aligned dates with their job when a PDF stores them separately.
+- Reported missing model output as an incomplete response instead of an outage.
 - Asked for 3 to 5 wording-only rewrites, accepted "RESTful" for "REST", and logged rewrite counts without text.
 - Added a confirmation before "New analysis", "Clear workspace" or "Clear results" discards unsaved work.
 - Shared one claim word list between the rewrite filter and the cover letter check, and widened it.

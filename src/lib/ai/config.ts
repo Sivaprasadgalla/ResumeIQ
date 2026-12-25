@@ -24,12 +24,15 @@ export function configuredLimit(name: string, ceiling: number) {
     );
   return limit;
 }
-export const MAX_OUTPUT_TOKENS = 4096;
+export const MAX_OUTPUT_TOKENS = 8192;
+export const MAX_TAILOR_OUTPUT_TOKENS = 8192;
 export const AI_REQUEST_TIMEOUT_MS = 90_000;
 export const AI_FIRST_CHUNK_TIMEOUT_MS = 60_000;
 export const AI_CHUNK_TIMEOUT_MS = 30_000;
 export const MAX_TRANSIENT_RETRIES = 0;
 export const MODEL_TEMPERATURE = 0.1;
+/** Higher than analysis, which small models need to reword a line at all. */
+export const TAILOR_TEMPERATURE = 0.5;
 
 export function supportsMinimalThinking(modelId: string): boolean {
   return MINIMAL_THINKING_FLASH_MODELS.has(modelId);

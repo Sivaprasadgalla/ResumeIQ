@@ -16,6 +16,7 @@ test("production response boundaries and private metadata", async ({
   for (const route of [
     "/api/v1/analysis",
     "/api/v1/cover-letter",
+    "/api/v1/tailored-resume",
     "/api/v1/resume/parse",
   ]) {
     expect((await request.get(route)).status()).toBe(405);

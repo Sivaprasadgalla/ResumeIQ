@@ -8,6 +8,7 @@ ResumeIQ compares a résumé with a job description and lets you inspect the evi
 
 - Upload a text-based PDF, check the extracted text and review the contact-masked preview.
 - Inspect the weighted score, supporting quotations, skill gaps and suggested rewrites.
+- Create a tailored resume for the job, checked against your original. Edit it, then download it as Word, PDF or TXT.
 - Generate and edit a cover letter. Copy the edited text or download local TXT and A4 PDF files.
 - Export the full analysis.
 - Analyses save automatically in browser-local history (up to 10 reports); users can delete reports individually or clear the history.
